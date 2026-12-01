@@ -42,7 +42,7 @@
         "eslint": "^10.14.0",
         "eslint-config-prettier": "^10.1.8",
         "husky": "^9.1.7",
-        "lint-staged": "^17.6.0",
+        "lint-staged": "^17.6.3",
         "node-addon-api": "^8.9.2",
         "postcss": "^8.5.32",
         "postcss-calc": "^11.2.3",
