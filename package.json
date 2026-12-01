@@ -40,7 +40,7 @@
         "@vitest/coverage-istanbul": "^4.1.12",
         "autoprefixer": "^10.6.2",
         "eslint": "^10.14.0",
-        "eslint-config-prettier": "^10.1.8",
+        "eslint-config-prettier": "^10.1.9",
         "husky": "^9.1.7",
         "lint-staged": "^17.6.0",
         "node-addon-api": "^8.9.2",
