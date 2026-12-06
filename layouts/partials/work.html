@@ -17,7 +17,7 @@
         {{ end }}
         {{ $merged := slice }}
         {{ range $repo := hugo.Data.github.repos.repositories }}
-            {{ $merged = $merged | append (merge $repo (dict "sortDate" $repo.updatedAt)) }}
+            {{ $merged = $merged | append (merge $repo (dict "sortDate" $repo.pushedAt)) }}
         {{ end }}
         {{ range $contrib := hugo.Data.github.repos.contributions }}
             {{ $merged = $merged | append (merge $contrib (dict "sortDate" $contrib.lastContributedAt)) }}
@@ -38,7 +38,7 @@
                         "programmingLanguage" (cond (gt (len $repo.languages) 0) (index $repo.languages 0) "")
                         "keywords" $repo.topics
                         "dateCreated" $repo.createdAt
-                        "dateModified" $repo.updatedAt
+                        "dateModified" $repo.pushedAt
                         "author" (dict "@type" $authorType "name" $authorName)
                     }}
             <script type="application/ld+json">{{ $schema | jsonify (dict "indent" "  ") | safeJS }}</script>
