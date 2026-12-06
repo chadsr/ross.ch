@@ -1,4 +1,4 @@
-import { cloudflareTest } from '@cloudflare/vitest-pool-workers';
+import { cloudflareTest } from '@cloudflare/vitest-plugin';
 
 export default {
     plugins: [cloudflareTest({ wrangler: { configPath: './wrangler.jsonc' } })],
