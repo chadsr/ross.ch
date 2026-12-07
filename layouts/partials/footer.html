@@ -1,3 +1,8 @@
 <footer class="perspective">
   {{- partial "links.html" . -}}
+  <input type="checkbox" id="theme-toggle" aria-label="Toggle light/dark mode" />
+  <label class="theme-toggle" for="theme-toggle" title="Toggle light/dark mode">
+    {{- partial "icons/sun.html" . -}}
+    {{- partial "icons/moon.html" . -}}
+  </label>
 </footer>

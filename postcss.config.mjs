@@ -13,6 +13,7 @@ export default {
         "hidden",
         "success",
         "error",
+        "theme-toggle",
         "rotate-0",
         "rotate-1",
         "rotate-2",
