@@ -674,9 +674,24 @@ header {
 footer {
   bottom: 0;
   left: 0;
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto; // links take the row, the theme toggle sits at the end
 
   @extend %threed-side-top;
+
+  > input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+
+    &:focus-visible + .theme-toggle {
+      // not @extend %outline-dashed: that shared rule is emitted later and would reset the colour
+      outline: $outline-size dashed $content-highlight;
+      outline-offset: calc(-1 * $outline-size);
+      color: $color-text-highlight;
+    }
+  }
 }
 
 button.threed-top {
@@ -831,7 +846,6 @@ ul.social {
   justify-content: left;
   align-items: flex-start;
   flex-wrap: nowrap;
-  flex: 1;
   height: inherit;
 
   > .social-li {
@@ -909,6 +923,47 @@ ul.social {
         }
       }
     }
+  }
+}
+
+/* theme toggle: same box and icon size as the social buttons */
+.theme-toggle {
+  display: grid;
+  place-items: center;
+  width: $width-icon-button;
+
+  @extend %hover;
+
+  &:hover {
+    color: $color-text-highlight;
+  }
+
+  > .icon {
+    grid-area: 1 / 1; // sun and moon stacked in the same cell
+    width: $icon-size-social;
+    height: $icon-size-social;
+
+    // only the icon of the current scheme is painted (sun first, then moon, as in the template)
+    &:first-of-type {
+      fill: light-dark(currentcolor, transparent);
+    }
+
+    &:last-of-type {
+      fill: light-dark(transparent, currentcolor);
+    }
+  }
+}
+
+/* checked inverts the browser preference */
+@media (prefers-color-scheme: light) {
+  :root:has(#theme-toggle:checked) {
+    color-scheme: dark;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:has(#theme-toggle:checked) {
+    color-scheme: light;
   }
 }
 
