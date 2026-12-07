@@ -1,42 +1,50 @@
 name: Update Data
 on:
-    workflow_dispatch:
-    schedule:
-        - cron: '0 0 * * 0'
-permissions:
-    contents: write
-    pull-requests: write
+  workflow_dispatch:
+  schedule:
+    - cron: "0 0 * * 0"
+permissions: {}
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
-    data:
-        runs-on: ubuntu-latest
-        steps:
-            - uses: actions/checkout@v7
-            - uses: actions/setup-node@v7
-              with:
-                  check-latest: true
-                  cache: 'npm'
-            - name: Get Github Repositories
-              uses: chadsr/action-user-repos-json@v0.4.0
-              env:
-                  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-              with:
-                  username: 'chadsr'
-                  include-contributed: true
-                  minimum-stargazers: 1
-                  sort-by: name
-                  sort-asc: true
-                  output-path: ./data/github/repos.json
-            - name: Format
-              run: |
-                  npm ci
-                  npm run format
-            - name: Create Pull Request
-              uses: peter-evans/create-pull-request@v8
-              with:
-                  title: 'Update Page Data'
-                  body: ''
-                  commit-message: 'update page data'
-                  branch: 'update-page-data-${{ github.run_id }}'
-                  assignees: 'chadsr'
-                  labels: |
-                      data
+  data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: lts/*
+          check-latest: true
+          cache: "npm"
+      - name: Get Github Repositories
+        uses: chadsr/action-user-repos-json@6ad48fa70a434ccc24ce74216cd01db7f6a08487 # v0.4.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          username: "chadsr"
+          include-contributed: true
+          minimum-stargazers: 1
+          sort-by: name
+          sort-asc: true
+          output-path: ./data/github/repos.json
+      - name: Install Dependencies
+        run: npm ci
+      - name: Format
+        run: npx prettier --write data/github/repos.json
+      - name: Create Pull Request
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
+        with:
+          title: "Update Page Data"
+          body: ""
+          commit-message: "update page data"
+          branch: "update-page-data-${{ github.run_id }}"
+          assignees: "chadsr"
+          labels: |
+            data

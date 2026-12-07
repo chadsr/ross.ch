@@ -1,20 +1,15 @@
 {
-    "compilerOptions": {
-        "target": "ESNext",
-        "module": "ESNext",
-        "moduleResolution": "Bundler",
-        "lib": ["ESNext", "dom", "webworker"],
-        "forceConsistentCasingInFileNames": true,
-        "removeComments": true,
-        "noImplicitAny": true,
-        "noUnusedLocals": true,
-        "strict": true
-    },
-    "include": ["assets/ts/**/*"],
-    "exclude": [
-        "node_modules/**/*",
-        "public/**/*",
-        "static/**/*",
-        "functions/**/*"
-    ]
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ESNext", "dom", "webworker"],
+    "forceConsistentCasingInFileNames": true,
+    "removeComments": true,
+    "noImplicitAny": true,
+    "noUnusedLocals": true,
+    "strict": true
+  },
+  "include": ["assets/ts/**/*"],
+  "exclude": ["node_modules/**/*", "public/**/*", "static/**/*", "functions/**/*"]
 }

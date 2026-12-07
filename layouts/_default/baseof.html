@@ -1,19 +1,19 @@
 <!doctype html>
 <html lang="{{ .Site.Language.Locale }}">
-    {{- partial "head.html" . -}}
+  {{- partial "head.html" . -}}
 
 
-    <body>
-        {{ if .IsHome }}
-            {{- partial "header.html" . -}}
-        {{ end }}
+  <body>
+    {{ if .IsHome }}
+      {{- partial "header.html" . -}}
+    {{ end }}
 
 
-        <div class="center-container">
-            {{- partial "background.html" . -}}
+    <div class="center-container">
+      {{- partial "background.html" . -}}
 
-            {{- block "main" . }}{{- end }}
-        </div>
-        {{- partial "footer.html" . -}}
-    </body>
+      {{- block "main" . }}{{- end }}
+    </div>
+    {{- partial "footer.html" . -}}
+  </body>
 </html>
