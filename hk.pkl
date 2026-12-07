@@ -1,0 +1,24 @@
+amends "hk:/Config.pkl"
+import "hk:/Builtins.pkl"
+// Using a coding agent? See https://hk.jdx.dev/agents
+
+local linters = new Mapping {
+    ["jactionlint"] = Builtins.jactionlint
+    ["eslint"] = (Builtins.eslint) {
+        glob = List("*.{js,jsx,ts,tsx,mjs,cjs}")
+    }
+    ["prettier"] = (Builtins.prettier) {
+        depends = "eslint"
+    }
+    ["shellcheck"] = Builtins.shellcheck
+    ["shellharden"] = Builtins.shellharden
+    ["shfmt"] = Builtins.shfmt
+    ["stylelint"] = Builtins.stylelint
+    // opt-in via `hk check --slow` until the existing tsc errors are fixed
+    ["tsc"] = (Builtins.tsc) {
+        profiles = List("slow")
+    }
+    ["zizmor"] = Builtins.zizmor
+}
+
+steps = linters

@@ -1,0 +1,14 @@
+[tools]
+hk = "latest"
+hugo = "latest"
+jactionlint = "latest"
+shellcheck = "latest"
+shellharden = "latest"
+shfmt = "latest"
+zizmor = "latest"
+
+[env]
+_.path = ["node_modules/.bin"]
+
+[settings]
+lockfile = true

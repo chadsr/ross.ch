@@ -1,15 +1,15 @@
-import { FormMessage } from './contact';
+import { FormMessage } from "./contact";
 
 interface ResponseData {
-    status: string;
-    message: string;
+  status: string;
+  message: string;
 }
 
 interface RequestContact {
-    message: string;
+  message: string;
 }
 
 interface FormWorkerData {
-    data: FormMessage;
-    target: string;
+  data: FormMessage;
+  target: string;
 }
