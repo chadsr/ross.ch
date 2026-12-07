@@ -34,21 +34,22 @@
   <link rel="preload" as="font" href="/fonts/space-grotesk-latin-wght-normal.woff2" crossorigin />
   <link rel="preload" as="font" href="/fonts/Macula-Solid.woff2" crossorigin />
 
-  {{ $css := resources.Get "scss/main.scss" }}
-  {{ $opts := dict
-    "transpiler" "dartsass"
-    "targetPath" "css/main.css"
-    "vars" site.Params.styles
-    "enableSourceMap" (not hugo.IsProduction)
-  }}
-  {{ if hugo.IsProduction }}
-    {{ $css = $css | toCSS $opts | postCSS | minify | fingerprint | resources.PostProcess }}
-  {{ else }}
-    {{ $css = $css | toCSS $opts | postCSS | fingerprint }}
-  {{ end }}
-
-
-  <link rel="stylesheet" href="{{ $css.RelPermalink }}" crossorigin="anonymous" />
+  <!-- deferred so PurgeCSS reads hugo_stats.json -->
+  {{- with (templates.Defer (dict "key" "global")) }}
+    {{- $css := resources.Get "scss/main.scss" }}
+    {{- $opts := dict
+      "transpiler" "dartsass"
+      "targetPath" "css/main.css"
+      "vars" site.Params.styles
+      "enableSourceMap" (not hugo.IsProduction)
+    }}
+    {{- if hugo.IsProduction }}
+      {{- $css = $css | toCSS $opts | postCSS | minify | fingerprint }}
+    {{- else }}
+      {{- $css = $css | toCSS $opts | postCSS | fingerprint }}
+    {{- end }}
+    <link rel="stylesheet" href="{{ $css.RelPermalink }}" crossorigin="anonymous" />
+  {{- end }}
 
   {{ if .IsHome }}
     {{ with resources.Get "ts/formWorker.ts" }}
