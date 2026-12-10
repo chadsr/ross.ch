@@ -72,6 +72,7 @@ $threed-angle: 60deg;
 $outline-size: 1px;
 $icon-size: 24px;
 $icon-size-social: 18px;
+$height-bar: 32px;
 $cube-transition-duration: 500ms;
 
 @font-face {
@@ -542,10 +543,14 @@ nav {
 }
 
 .nav-label {
-  height: 32px;
+  height: $height-bar;
   padding: 0 16px;
   display: flex;
   align-items: center;
+
+  h4 {
+    font-size: $icon-size-social;
+  }
 
   @extend %hover;
 }
@@ -656,8 +661,8 @@ header,
 footer {
   background-color: $color-content;
   width: 100%;
-  max-height: 32px;
-  height: 32px;
+  max-height: $height-bar;
+  height: $height-bar;
   position: fixed;
   z-index: 3;
 
