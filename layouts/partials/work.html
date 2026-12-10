@@ -46,13 +46,14 @@
 
             <div class="feed-item-info ">
               <span class="repo-updated-date feed-item-date hover">
-                {{- partial "icons/calendar_repeat.html" . -}}
+                {{- partial "icons/hourglass.html" . -}}
                 {{ $sortTime := time.AsTime $repo.sortDate }}
                 <p>
                   {{ time.Format $.Site.Params.dateFormat $sortTime }}
                 </p>
               </span>
               <span class="repo-stars">
+                {{- partial "icons/star.html" . -}}
                 <p>{{ $repo.stargazerCount }}</p>
               </span>
             </div>
