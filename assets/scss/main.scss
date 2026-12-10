@@ -18,7 +18,7 @@ $color-banner-background: light-dark(rgb(90 90 90), rgb(25 25 25));
 $color-scrollbar-track: $color-content;
 $color-scrollbar-thumb: $color-banner-background;
 $color-outline: light-dark(rgb(68 68 68 / 75%), rgb(102 102 102 / 75%));
-$color-outline-highlight: light-dark(rgb(152 83 249), rgb(185 137 252));
+$color-outline-highlight: light-dark(rgb(156 89 250), rgb(118 54 207));
 $filter-face-no-focus: brightness(50%);
 $color-shadow: rgb(51 51 51 / 50%);
 $color-iso: $color-background;
@@ -1088,14 +1088,20 @@ ul.social {
     }
 
     &.hover:hover {
+      outline-color: $color-outline-highlight;
+
       .feed-item-title,
       .feed-item-tag {
         background-color: $content-highlight;
         outline-color: $color-outline-highlight;
       }
 
-      .repo-stars::before {
-        color: $content-highlight;
+      .feed-item-title::before {
+        outline-color: $color-outline-highlight;
+      }
+
+      .repo-stars > .icon {
+        fill: $content-highlight;
       }
 
       .feed-item-summary,
