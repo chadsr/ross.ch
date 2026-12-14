@@ -21,6 +21,7 @@ export default {
         "isobg",
         "iso",
         "iso-face",
+        "iso-grid",
         "iso-left",
         "iso-right",
         "iso-top",

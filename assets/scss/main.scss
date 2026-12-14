@@ -192,29 +192,61 @@ $cube-transition-duration: 500ms;
   @extend %outline-dashed;
 }
 
+// hides the side's hinge outline, so only the base's own is left
+%threed-hinge {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  width: 100%;
+  height: $outline-size;
+}
+
 %threed-side-top {
   --threed-height: 100%;
+
+  &::before,
+  &::after {
+    background-color: inherit;
+    filter: light-dark(brightness($brightness-threed-top-light), brightness($brightness-threed-top-dark));
+  }
 
   &::before {
     @extend %threed-side;
 
-    filter: light-dark(brightness($brightness-threed-top-light), brightness($brightness-threed-top-dark));
     transform-origin: 50% 100%;
-    top: calc(-1 * var(--threed-height) + #{$outline-size * 0.5});
+    top: calc(-1 * var(--threed-height));
     transform: rotateX(calc($threed-angle));
+  }
+
+  &::after {
+    @extend %threed-hinge;
+
+    top: -$outline-size;
   }
 }
 
 %threed-side-bottom {
   --threed-height: 100%;
 
+  &::before,
+  &::after {
+    background-color: inherit;
+    filter: light-dark(brightness($brightness-threed-bottom-light), brightness($brightness-threed-bottom-dark));
+  }
+
   &::after {
     @extend %threed-side;
 
-    filter: light-dark(brightness($brightness-threed-bottom-light), brightness($brightness-threed-bottom-dark));
     transform-origin: 50% 0%;
-    top: calc(var(--threed-height) - #{$outline-size * 0.5});
+    top: var(--threed-height);
     transform: rotateX(calc(-1 * $threed-angle));
+  }
+
+  &::before {
+    @extend %threed-hinge;
+
+    top: 100%;
   }
 }
 
@@ -1121,6 +1153,14 @@ ul.social {
   @extend %full-screen;
 }
 
+// drawn by escher.ts, every cube edge once, so the faces carry no outline of their own
+.iso-grid {
+  fill: none;
+  stroke: $color-outline;
+  stroke-width: $outline-size;
+  stroke-dasharray: 3px 2px;
+}
+
 @keyframes iso-dash {
   from {
     stroke-dashoffset: 0%;
@@ -1193,7 +1233,6 @@ ul.social {
   > .iso-face {
     stroke-opacity: 0;
 
-    @extend %outline-dashed;
     @extend %stroke-network;
     @extend %transition-ease-in-out;
   }
