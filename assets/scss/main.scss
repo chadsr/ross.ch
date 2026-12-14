@@ -1393,12 +1393,7 @@ ul.social {
 @mixin content-cube($size) {
   $perspective-multiplier: 2;
 
-  main.perspective {
-    perspective: calc($size * $perspective-multiplier);
-    perspective-origin: top;
-    transform-style: preserve-3d;
-  }
-
+  main.perspective,
   header.perspective,
   footer.perspective {
     perspective: calc($size * $perspective-multiplier);
