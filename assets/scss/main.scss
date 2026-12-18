@@ -70,6 +70,10 @@ $threed-height: 100%;
 $threed-gap: 48px; // TODO: make this dynamic with threed height
 $threed-angle: 60deg;
 $outline-size: 1px;
+$outline-dash: $outline-size * 3;
+$outline-gap: $outline-size * 2;
+$outline-period: $outline-dash + $outline-gap;
+$outline-trail: linear-gradient(to right, #000 0 $outline-size, transparent $outline-size);
 $icon-size: 24px;
 $icon-size-social: 18px;
 $height-bar: 32px;
@@ -1300,6 +1304,29 @@ ul.social {
   }
 }
 
+// registered, so trail-flow can slide it in steps
+@property --flow {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@keyframes scroll-cue {
+  0% {
+    opacity: 0;
+  }
+
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes trail-flow {
+  to {
+    --flow: #{$outline-period};
+  }
+}
+
 .content-cube {
   position: relative;
   transform-style: preserve-3d;
@@ -1323,6 +1350,80 @@ ul.social {
       filter: brightness($brightness-hover-iso-top);
     }
 
+    timeline-scope: --face-scroll;
+
+    @supports (animation-timeline: scroll()) {
+      &::before,
+      &::after {
+        content: "";
+        position: absolute;
+        z-index: 1;
+        left: 0;
+        width: 100%;
+        height: min(25px, 4vmin);
+        opacity: 0;
+        pointer-events: none;
+        animation:
+          scroll-cue linear both,
+          trail-flow 1s steps(10) infinite;
+        animation-timeline: --face-scroll, auto;
+        background: $color-outline;
+
+        // one layer per trail length, spaced so the lengths never form a pattern
+        mask-image:
+          linear-gradient(var(--towards-content), #000 0 50%, transparent),
+          repeating-linear-gradient(var(--towards-content), #000 0 $outline-dash, transparent 0 $outline-period),
+          $outline-trail, $outline-trail, $outline-trail, $outline-trail, $outline-trail, $outline-trail, $outline-trail;
+        mask-size:
+          100% 100%,
+          auto,
+          35px 100%,
+          55px 80%,
+          85px 60%,
+          65px 40%,
+          95px 40%,
+          15px 20%,
+          25px 20%;
+        mask-position:
+          0 0,
+          0 var(--flow),
+          0 var(--edge),
+          15px var(--edge),
+          35px var(--edge),
+          25px var(--edge),
+          45px var(--edge),
+          5px var(--edge),
+          10px var(--edge);
+        mask-repeat: no-repeat, repeat, repeat-x, repeat-x, repeat-x, repeat-x, repeat-x, repeat-x, repeat-x;
+        mask-composite: intersect, intersect, add, add, add, add, add, add, add;
+
+        @media (prefers-reduced-motion: reduce) {
+          animation-name: scroll-cue;
+        }
+      }
+
+      &::before {
+        --towards-content: to bottom;
+        --edge: top;
+
+        top: 0;
+        animation-range:
+          0 32px,
+          normal;
+      }
+
+      &::after {
+        --towards-content: to top;
+        --edge: bottom;
+
+        bottom: 0;
+        animation-direction: reverse;
+        animation-range:
+          calc(100% - 32px) 100%,
+          normal;
+      }
+    }
+
     > .face-content {
       display: flex;
       justify-content: space-between;
@@ -1335,6 +1436,7 @@ ul.social {
       contain-intrinsic-size: none;
       content-visibility: hidden;
       transition: content-visibility $cube-transition-duration allow-discrete;
+      scroll-timeline-name: --face-scroll;
 
       @extend %scrollable;
 
