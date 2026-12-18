@@ -19,7 +19,6 @@ $color-scrollbar-track: $color-content;
 $color-scrollbar-thumb: $color-banner-background;
 $color-outline: light-dark(rgb(68 68 68 / 75%), rgb(102 102 102 / 75%));
 $color-outline-highlight: light-dark(rgb(156 89 250), rgb(118 54 207));
-$color-trail: light-dark(rgb(30 30 30 / 90%), rgb(215 215 215 / 85%));
 $filter-face-no-focus: brightness(50%);
 $color-shadow: rgb(51 51 51 / 50%);
 $color-iso: $color-background;
@@ -1368,7 +1367,7 @@ ul.social {
           scroll-cue linear both,
           trail-flow 1s steps(10) infinite;
         animation-timeline: --face-scroll, auto;
-        background: linear-gradient(var(--towards-content), $color-outline 0, $color-trail 50%);
+        background: $color-outline;
 
         // one layer per trail length, spaced so the lengths never form a pattern
         mask-image:
