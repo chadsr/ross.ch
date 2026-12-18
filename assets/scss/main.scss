@@ -19,6 +19,7 @@ $color-scrollbar-track: $color-content;
 $color-scrollbar-thumb: $color-banner-background;
 $color-outline: light-dark(rgb(68 68 68 / 75%), rgb(102 102 102 / 75%));
 $color-outline-highlight: light-dark(rgb(156 89 250), rgb(118 54 207));
+$color-trail: light-dark(rgb(30 30 30 / 90%), rgb(215 215 215 / 85%));
 $filter-face-no-focus: brightness(50%);
 $color-shadow: rgb(51 51 51 / 50%);
 $color-iso: $color-background;
@@ -70,6 +71,10 @@ $threed-height: 100%;
 $threed-gap: 48px; // TODO: make this dynamic with threed height
 $threed-angle: 60deg;
 $outline-size: 1px;
+$outline-dash: $outline-size * 3;
+$outline-gap: $outline-size * 2;
+$outline-period: $outline-dash + $outline-gap;
+$outline-trail: linear-gradient(to right, #000 0 $outline-size, transparent $outline-size);
 $icon-size: 24px;
 $icon-size-social: 18px;
 $height-bar: 32px;
@@ -1300,6 +1305,29 @@ ul.social {
   }
 }
 
+// registered so outline-drain can slide it in steps
+@property --drain {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@keyframes scroll-cue {
+  0% {
+    opacity: 0;
+  }
+
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes outline-drain {
+  to {
+    --drain: #{$outline-period};
+  }
+}
+
 .content-cube {
   position: relative;
   transform-style: preserve-3d;
@@ -1323,6 +1351,81 @@ ul.social {
       filter: brightness($brightness-hover-iso-top);
     }
 
+    timeline-scope: --face-scroll;
+
+    @supports (animation-timeline: scroll()) {
+      &::before,
+      &::after {
+        content: "";
+        position: absolute;
+        z-index: 1;
+        left: 0;
+        width: 100%;
+        height: 25px;
+        opacity: 0;
+        pointer-events: none;
+        animation:
+          scroll-cue linear both,
+          outline-drain 1s steps(30) infinite;
+        animation-timeline: --face-scroll, auto;
+        background: linear-gradient(var(--towards-content), $color-outline 0, $color-trail 12px);
+
+        // one layer per trail length, spaced so the lengths never form a pattern
+        mask-image:
+          linear-gradient(var(--towards-content), #000 0 12px, transparent),
+          repeating-linear-gradient(var(--towards-content), #000 0 $outline-dash, transparent 0 $outline-period),
+          $outline-trail, $outline-trail, $outline-trail, $outline-trail, $outline-trail, $outline-trail, $outline-trail;
+        mask-size:
+          100% 100%,
+          auto,
+          35px 25px,
+          55px 20px,
+          85px 15px,
+          65px 10px,
+          95px 10px,
+          15px 5px,
+          25px 5px;
+        mask-position:
+          0 0,
+          0 var(--drain),
+          0 var(--edge),
+          15px var(--edge),
+          35px var(--edge),
+          25px var(--edge),
+          45px var(--edge),
+          5px var(--edge),
+          10px var(--edge);
+        mask-repeat: no-repeat, repeat, repeat-x, repeat-x, repeat-x, repeat-x, repeat-x, repeat-x, repeat-x;
+        mask-composite: intersect, intersect, add, add, add, add, add, add, add;
+
+        @media (prefers-reduced-motion: reduce) {
+          animation-name: scroll-cue;
+        }
+      }
+
+      &::before {
+        --towards-content: to bottom;
+        --edge: top;
+
+        top: 0;
+        animation-direction: normal, reverse;
+        animation-range:
+          0 32px,
+          normal;
+      }
+
+      &::after {
+        --towards-content: to top;
+        --edge: bottom;
+
+        bottom: 0;
+        animation-direction: reverse, normal;
+        animation-range:
+          calc(100% - 32px) 100%,
+          normal;
+      }
+    }
+
     > .face-content {
       display: flex;
       justify-content: space-between;
@@ -1335,6 +1438,7 @@ ul.social {
       contain-intrinsic-size: none;
       content-visibility: hidden;
       transition: content-visibility $cube-transition-duration allow-discrete;
+      scroll-timeline-name: --face-scroll;
 
       @extend %scrollable;
 
