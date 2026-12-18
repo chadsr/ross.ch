@@ -1305,8 +1305,8 @@ ul.social {
   }
 }
 
-// registered so outline-drain can slide it in steps
-@property --drain {
+// registered, so trail-flow can slide it in steps
+@property --flow {
   syntax: "<length>";
   inherits: false;
   initial-value: 0;
@@ -1322,9 +1322,9 @@ ul.social {
   }
 }
 
-@keyframes outline-drain {
+@keyframes trail-flow {
   to {
-    --drain: #{$outline-period};
+    --flow: #{$outline-period};
   }
 }
 
@@ -1366,7 +1366,7 @@ ul.social {
         pointer-events: none;
         animation:
           scroll-cue linear both,
-          outline-drain 1s steps(30) infinite;
+          trail-flow 1s steps(10) infinite;
         animation-timeline: --face-scroll, auto;
         background: linear-gradient(var(--towards-content), $color-outline 0, $color-trail 50%);
 
@@ -1387,7 +1387,7 @@ ul.social {
           25px 20%;
         mask-position:
           0 0,
-          0 var(--drain),
+          0 var(--flow),
           0 var(--edge),
           15px var(--edge),
           35px var(--edge),
@@ -1408,7 +1408,6 @@ ul.social {
         --edge: top;
 
         top: 0;
-        animation-direction: normal, reverse;
         animation-range:
           0 32px,
           normal;
@@ -1419,7 +1418,7 @@ ul.social {
         --edge: bottom;
 
         bottom: 0;
-        animation-direction: reverse, normal;
+        animation-direction: reverse;
         animation-range:
           calc(100% - 32px) 100%,
           normal;
