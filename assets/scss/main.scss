@@ -1361,30 +1361,30 @@ ul.social {
         z-index: 1;
         left: 0;
         width: 100%;
-        height: 25px;
+        height: min(25px, 4vmin);
         opacity: 0;
         pointer-events: none;
         animation:
           scroll-cue linear both,
           outline-drain 1s steps(30) infinite;
         animation-timeline: --face-scroll, auto;
-        background: linear-gradient(var(--towards-content), $color-outline 0, $color-trail 12px);
+        background: linear-gradient(var(--towards-content), $color-outline 0, $color-trail 50%);
 
         // one layer per trail length, spaced so the lengths never form a pattern
         mask-image:
-          linear-gradient(var(--towards-content), #000 0 12px, transparent),
+          linear-gradient(var(--towards-content), #000 0 50%, transparent),
           repeating-linear-gradient(var(--towards-content), #000 0 $outline-dash, transparent 0 $outline-period),
           $outline-trail, $outline-trail, $outline-trail, $outline-trail, $outline-trail, $outline-trail, $outline-trail;
         mask-size:
           100% 100%,
           auto,
-          35px 25px,
-          55px 20px,
-          85px 15px,
-          65px 10px,
-          95px 10px,
-          15px 5px,
-          25px 5px;
+          35px 100%,
+          55px 80%,
+          85px 60%,
+          65px 40%,
+          95px 40%,
+          15px 20%,
+          25px 20%;
         mask-position:
           0 0,
           0 var(--drain),
