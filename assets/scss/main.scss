@@ -1,4 +1,6 @@
+@use "sass:list";
 @use "sass:map";
+@use "sass:math";
 
 /* Colours */
 $color-background: light-dark(rgb(230 230 230), rgb(8 8 8));
@@ -37,11 +39,12 @@ $color-hover-iso-back: rgb(138 65 241 / 20%);
 $color-hover-iso-bottom: $color-hover-iso-back;
 $color-hover-iso-back-left: $color-hover-iso-back;
 $color-hover-iso-back-right: $color-hover-iso-back;
-$brightness-threed-top-light: 110%;
-$brightness-threed-top-dark: 120%;
-$brightness-threed-bottom-light: 90%;
-$brightness-threed-bottom-dark: 80%;
-$brightness-hover-iso-top: $brightness-threed-top-dark;
+$threed-top-overlay: light-dark(
+  rgb(255 255 255 / 5.5%),
+  rgb(255 255 255 / 2.2%)
+); // 3d tops are lightened by an overlay, not a filter due to rendering bugs/quirks
+$threed-bottom-overlay: light-dark(rgb(0 0 0 / 10%), rgb(0 0 0 / 20%));
+$brightness-hover-iso-top: 120%;
 $brightness-hover-iso-left: 100%;
 $brightness-hover-iso-right: 90%;
 $brightness-hover-iso-back: 60%;
@@ -66,9 +69,10 @@ $h2-size: clamp(1.4rem, -0.875rem + 8.333vmin, 2rem);
 
 /* Other */
 $face-content-padding-large: calc(4vmin + 4px);
-$threed-height: 100%;
 $threed-gap: 48px; // TODO: make this dynamic with threed height
 $threed-angle: 60deg;
+$eye-distance: 0.5; // Every face is seen through one camera
+$eye-above: 0.1;
 $outline-size: 1px;
 $outline-dash: $outline-size * 3;
 $outline-gap: $outline-size * 2;
@@ -212,14 +216,16 @@ $cube-transition-duration: 500ms;
   &::before,
   &::after {
     background-color: inherit;
-    filter: light-dark(brightness($brightness-threed-top-light), brightness($brightness-threed-top-dark));
+    background-image: linear-gradient($threed-top-overlay, $threed-top-overlay);
   }
 
   &::before {
     @extend %threed-side;
 
+    // under the element's own outline and lifted off its edge: Firefox draws a 3d top off the pixel grid
+    z-index: -1;
     transform-origin: 50% 100%;
-    top: calc(-1 * var(--threed-height));
+    top: calc(-1 * var(--threed-height) - math.div($outline-size, 4));
     transform: rotateX(calc($threed-angle));
   }
 
@@ -236,14 +242,15 @@ $cube-transition-duration: 500ms;
   &::before,
   &::after {
     background-color: inherit;
-    filter: light-dark(brightness($brightness-threed-bottom-light), brightness($brightness-threed-bottom-dark));
+    background-image: linear-gradient($threed-bottom-overlay, $threed-bottom-overlay);
   }
 
   &::after {
     @extend %threed-side;
 
+    z-index: -1;
     transform-origin: 50% 0%;
-    top: var(--threed-height);
+    top: calc(var(--threed-height) + math.div($outline-size, 4));
     transform: rotateX(calc(-1 * $threed-angle));
   }
 
@@ -252,6 +259,18 @@ $cube-transition-duration: 500ms;
 
     top: 100%;
   }
+}
+
+// $below: the face hangs under its element, so the eye sits under the hinge too
+@mixin eye($width, $below: false) {
+  $beyond: calc(-1 * $eye-above * $width);
+
+  @if $below {
+    $beyond: calc(100% + $eye-above * $width);
+  }
+
+  perspective: calc($eye-distance * $width);
+  perspective-origin: 50% $beyond;
 }
 
 @mixin rotate-faces($deg) {
@@ -306,6 +325,11 @@ $face-backface-map: (
       filter: none;
       background-color: transparent;
       z-index: 4;
+
+      &::before,
+      &::after {
+        animation-play-state: running;
+      }
 
       > .face-content {
         transform: translateZ(0);
@@ -1327,6 +1351,123 @@ ul.social {
   }
 }
 
+@function stops($columns) {
+  $stops: (transparent 0,);
+
+  @each $x in $columns {
+    $end: calc(#{$x} + 1px);
+    $stops: list.append($stops, transparent #{$x}, comma);
+    $stops: list.append($stops, #000 $x $end, comma);
+    $stops: list.append($stops, transparent $end, comma);
+  }
+
+  @return $stops;
+}
+
+// height, columns (%)
+$still: (
+  (100%, (28.5% 50.1% 66.3% 82.3%)),
+  (80%, (12.4% 36.5% 52.8% 68.9% 85.2%)),
+  (60%, (4.3% 20.5% 40.7% 56.8% 73% 89.1%)),
+  (40%, (1.6% 8.3% 17.7% 24.5% 33.9% 44.7% 60.9% 77% 93.2%))
+);
+
+// height, loop, here, elsewhere (%)
+$lines: (
+  (100%, 200s, (2.9% 63.6% 75.7% 87.7%), (16.4% 29.8% 42% 54.1%)),
+  (100%, 225s, (7% 19.1% 79.8% 91.8%), (32.5% 46.1% 58.1% 70.2%)),
+  (80%, 185s, (11% 23.2% 35.2% 95.9%), (48.7% 62.2% 74.4% 86.5%)),
+  (80%, 240s, (15% 27.2% 39.3% 51.5%), (5.6% 64.9% 78.4% 90.4%)),
+  (60%, 195s, (31.2% 43.4% 55.4% 67.6%), (9.6% 21.7% 81% 94.5%)),
+  (40%, 215s, (47.4% 59.4% 71.7% 83.7%), (13.7% 25.8% 37.9% 97.2%))
+);
+$heights: 100% 80% 60% 40%;
+$rows: 5 4 3 2;
+$count: list.length($lines);
+$still-layers: ();
+$wander-animations: ();
+$wander-delays: ();
+$wander-layers: ();
+$wander-timelines: auto;
+$wander-ranges: normal;
+$i: 0;
+
+@each $line in $still {
+  $still-layers: list.append(
+    $still-layers,
+    linear-gradient(to right, stops(list.nth($line, 2))) 0 var(--edge) / 100% list.nth($line, 1) no-repeat,
+    comma
+  );
+}
+
+@each $line in $lines {
+  $i: $i + 1;
+  $height: list.nth($line, 1);
+  $loop: list.nth($line, 2);
+  $steps: list.nth($rows, list.index($heights, $height));
+
+  @property --wander-here-#{$i} {
+    syntax: "<length-percentage>";
+    inherits: false;
+    initial-value: #{$height};
+  }
+
+  @property --wander-there-#{$i} {
+    syntax: "<length-percentage>";
+    inherits: false;
+    initial-value: 0%;
+  }
+
+  @keyframes wander-#{$i} {
+    0%,
+    41% {
+      --wander-here-#{$i}: #{$height};
+      --wander-there-#{$i}: 0%;
+
+      animation-timing-function: steps($steps, end);
+    }
+
+    43%,
+    47% {
+      --wander-here-#{$i}: 0%;
+      --wander-there-#{$i}: 0%;
+
+      animation-timing-function: steps($steps, start);
+    }
+
+    50%,
+    91% {
+      --wander-here-#{$i}: 0%;
+      --wander-there-#{$i}: #{$height};
+
+      animation-timing-function: steps($steps, end);
+    }
+
+    93%,
+    97% {
+      --wander-here-#{$i}: 0%;
+      --wander-there-#{$i}: 0%;
+
+      animation-timing-function: steps($steps, start);
+    }
+
+    100% {
+      --wander-here-#{$i}: #{$height};
+      --wander-there-#{$i}: 0%;
+    }
+  }
+
+  $delay: calc(#{$i} / #{$count} * #{-$loop});
+  $wander: wander-#{$i} $loop linear infinite;
+  $here: linear-gradient(to right, stops(list.nth($line, 3))) 0 var(--edge) / 100% var(--wander-here-#{$i});
+  $there: linear-gradient(to right, stops(list.nth($line, 4))) 0 var(--edge) / 100% var(--wander-there-#{$i});
+  $wander-animations: list.append($wander-animations, $wander, comma);
+  $wander-delays: list.append($wander-delays, $delay, comma);
+  $wander-layers: list.append(list.append($wander-layers, $here no-repeat, comma), $there no-repeat, comma);
+  $wander-timelines: list.append($wander-timelines, auto, comma);
+  $wander-ranges: list.append($wander-ranges, normal, comma);
+}
+
 .content-cube {
   position: relative;
   transform-style: preserve-3d;
@@ -1365,37 +1506,19 @@ ul.social {
         pointer-events: none;
         animation:
           scroll-cue linear both,
-          trail-flow 1s steps(10) infinite;
-        animation-timeline: --face-scroll, auto;
+          trail-flow 1s steps(10) infinite,
+          $wander-animations;
+        animation-delay: 0s, 0s, $wander-delays;
+        animation-timeline: --face-scroll, $wander-timelines;
+        animation-play-state: paused; // current face runs
         background: $color-outline;
-
-        // one layer per trail length, spaced so the lengths never form a pattern
-        mask-image:
-          linear-gradient(var(--towards-content), #000 0 50%, transparent),
-          repeating-linear-gradient(var(--towards-content), #000 0 $outline-dash, transparent 0 $outline-period),
-          $outline-trail, $outline-trail, $outline-trail, $outline-trail, $outline-trail, $outline-trail, $outline-trail;
-        mask-size:
-          100% 100%,
-          auto,
-          35px 100%,
-          55px 80%,
-          85px 60%,
-          65px 40%,
-          95px 40%,
-          15px 20%,
-          25px 20%;
-        mask-position:
-          0 0,
-          0 var(--flow),
-          0 var(--edge),
-          15px var(--edge),
-          35px var(--edge),
-          25px var(--edge),
-          45px var(--edge),
-          5px var(--edge),
-          10px var(--edge);
-        mask-repeat: no-repeat, repeat, repeat-x, repeat-x, repeat-x, repeat-x, repeat-x, repeat-x, repeat-x;
-        mask-composite: intersect, intersect, add, add, add, add, add, add, add;
+        mask:
+          linear-gradient(var(--towards-content), #000 0 50%, transparent) no-repeat intersect,
+          repeating-linear-gradient(var(--towards-content), #000 0 $outline-dash, transparent 0 $outline-period) 0
+            var(--flow) repeat intersect,
+          $still-layers,
+          $wander-layers,
+          linear-gradient(to right, stops((5px 10px 20px 35px 50px 60px 65px))) repeat-x 0 var(--edge) / 75px 20%;
 
         @media (prefers-reduced-motion: reduce) {
           animation-name: scroll-cue;
@@ -1409,7 +1532,7 @@ ul.social {
         top: 0;
         animation-range:
           0 32px,
-          normal;
+          $wander-ranges;
       }
 
       &::after {
@@ -1420,7 +1543,7 @@ ul.social {
         animation-direction: reverse;
         animation-range:
           calc(100% - 32px) 100%,
-          normal;
+          $wander-ranges;
       }
     }
 
@@ -1523,6 +1646,19 @@ ul.social {
   }
 }
 
+// the bars span the viewport, so their camera is measured in viewport widths
+header.perspective {
+  @include eye(100vw, $below: true);
+
+  transform-style: flat;
+}
+
+footer.perspective {
+  @include eye(100vw);
+
+  transform-style: flat;
+}
+
 .content-404 {
   display: flex;
   flex-direction: column;
@@ -1532,26 +1668,30 @@ ul.social {
 }
 
 @mixin content-cube($size) {
-  $perspective-multiplier: 2;
+  $cube-margin: 64px;
+  $content-width: calc($size - 2 * $face-content-padding-large);
 
-  main.perspective,
-  header.perspective,
-  footer.perspective {
-    perspective: calc($size * $perspective-multiplier);
-    perspective-origin: top;
-    transform-style: flat;
+  // content faces are as wide as the face they sit on, minus its padding
+  .perspective {
+    &.threed-top {
+      @include eye($content-width);
+    }
+
+    &.threed-bottom {
+      @include eye($content-width, $below: true);
+    }
   }
 
-  .perspective {
-    perspective: calc($size * $perspective-multiplier);
+  // the cube keeps its own camera: two cube sizes in front, level with its top edge
+  main.perspective {
+    perspective: calc($size * 2);
+    perspective-origin: top;
+    transform-style: flat;
   }
 
   .content-cube {
     width: $size;
     height: $size;
-
-    $cube-margin: 64px;
-
     margin: $cube-margin 0 $cube-margin;
 
     .face {
