@@ -11,13 +11,13 @@
    xmlns:svg="http://www.w3.org/2000/svg"> />
     <defs>
        <linearGradient id="grad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="63.039" y2="63.039" spreadMethod="repeat" gradientTransform="translate(-34.2 -34.2)">
-          <stop offset="0" stop-color="#6C34B9" />
-          <stop offset="0.67" stop-color="#6C34B9" />
-          <stop offset="0.73" stop-color="#7636CF" />
-          <stop offset="0.79" stop-color="#C72357" />
-          <stop offset="0.91" stop-color="#C72357" />
-          <stop offset="0.97" stop-color="#7636CF" />
-          <stop offset="1" stop-color="#6C34B9" />
+          <stop offset="0" stop-color="#653195" />
+          <stop offset="0.67" stop-color="#653195" />
+          <stop offset="0.73" stop-color="#AB41CF" />
+          <stop offset="0.79" stop-color="#FF4CFD" />
+          <stop offset="0.91" stop-color="#FF4CFD" />
+          <stop offset="0.97" stop-color="#AB41CF" />
+          <stop offset="1" stop-color="#653195" />
           <animateTransform attributeName="gradientTransform" type="translate" values="-34.2 -34.2; 28.84 28.84" dur="10s" repeatCount="indefinite" />
        </linearGradient>
     </defs>
