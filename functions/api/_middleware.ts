@@ -1,4 +1,3 @@
-// Respond to OPTIONS method
 export const onRequestOptions: PagesFunction<Env> = async () => {
   return new Response(null, {
     status: 204,
@@ -39,5 +38,5 @@ const setHeaders: PagesFunction<Env> = async (ctx) => {
   return response;
 };
 
-// Set Error handling/CORS to all /api responses
+// error handling and CORS headers for every /api response
 export const onRequest = [errorHandling, setHeaders];

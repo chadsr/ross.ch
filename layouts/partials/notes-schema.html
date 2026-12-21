@@ -1,17 +1,10 @@
-{{/* Renders a single note as fully schema.org JSON-LD.
+{{/* Renders one note as schema.org JSON-LD.
 
-  Everything is derived dynamically from the input graph; predicate and type names are looked up in $propMap / $typeMap
-  (built in notes.html from each Class/Property entry's schema.org/url or sameas).
-  Any predicate or type that does not resolve to https://schema.org/ is dropped, so adding a new mapping is a graph-only
-  change (no template edit).
+  Every type and predicate is renamed through $typeMap / $propMap (built in notes.html) and dropped when it has no
+  schema.org mapping, so adding a mapping is a graph-only change.
 
-  Inputs (.):
-  note - the note map (RDF/JSON-LD expanded form)
-  time - parsed dateCreated (Go time), or nil
-  typeMap - { custom @id -> schema.org short name } (for Classes)
-  propMap - { custom predicate URI -> schema.org short name } (for Properties)
-  entityIndex - { @id -> { "type": short|"", "name": string } }
-  publisher - publisher dict (from site config)
+  Inputs: note (the note in RDF/JSON-LD expanded form), time (parsed dateCreated, or nil), typeMap and propMap
+  ({ custom URI -> schema.org short name }), entityIndex ({ @id -> { "type", "name" } }), publisher, image
 */}}
 {{- $note := .note -}}
 {{- $time := .time -}}
@@ -22,7 +15,7 @@
 
 {{- $result := dict "@context" "https://schema.org" -}}
 
-{{- /* @type: map each declared type via typeMap; fall back to CreativeWork */ -}}
+{{- /* @type, defaulting to CreativeWork */ -}}
 {{- $types := slice -}}
 {{- with $note -}}
   {{- range $t := (index . "@type") -}}
@@ -90,10 +83,7 @@
   {{- $result = merge $result (dict "dateCreated" $iso "datePublished" $iso) -}}
 {{- end -}}
 
-{{- /*
-  keywords: derived from the same topics that produced `about`.
-  */
--}}
+{{- /* keywords come from the same topics as `about` */ -}}
 {{- with index $result "about" -}}
   {{- $kws := slice -}}
   {{- range . -}}

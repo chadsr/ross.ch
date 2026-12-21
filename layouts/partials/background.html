@@ -1,1 +1,4 @@
-<div id="background" class="background"></div>
+<div id="background" class="background">
+  {{- /* generated from assets/ts/escher.ts by scripts/build-background.mjs */ -}}
+  {{- with resources.Get "background.svg" }}{{ .Content | safeHTML }}{{ end -}}
+</div>

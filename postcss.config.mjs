@@ -9,26 +9,7 @@ export default {
     calcPlugin(),
     purgeCSSPlugin({
       content: ["./hugo_stats.json"],
-      safelist: [
-        "hidden",
-        "success",
-        "error",
-        "theme-toggle",
-        "rotate-0",
-        "rotate-1",
-        "rotate-2",
-        "rotate-3",
-        "isobg",
-        "iso",
-        "iso-face",
-        "iso-grid",
-        "iso-left",
-        "iso-right",
-        "iso-top",
-        "iso-bottom",
-        "iso-back-left",
-        "iso-back-right",
-      ],
+      safelist: ["success", "error", "theme-toggle"],
       defaultExtractor: (content) => {
         const els = JSON.parse(content).htmlElements;
         return [...(els.tags || []), ...(els.classes || []), ...(els.ids || [])];

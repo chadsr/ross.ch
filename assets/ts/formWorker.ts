@@ -1,7 +1,7 @@
 import { encryptMessage } from "./contact";
 import { FormWorkerData } from "./interfaces";
 
-export const FORM_WORKER_TARGET = "formWorker";
+const FORM_WORKER_TARGET = "formWorker";
 const PUBKEY_PATH = "/files/2B7340DB13C85766.asc";
 
 onmessage = async (message) => {

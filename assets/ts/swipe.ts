@@ -1,7 +1,4 @@
-/**
- * Interface that defines a swipe function with an index parameter.
- * The swipe function should accept a single number argument and return void.
- */
+/** Called with the new index after a swipe. */
 export interface ISwipeFunc {
   (index: number): void;
 }
@@ -16,15 +13,7 @@ export default class SwipeNav {
   private maxIndex: number;
   private currentIndex: number;
   private swipeFunc: ISwipeFunc;
-  /**
-   * Initializes the SwipeNav with given properties.
-   *
-   * @param {string} elementId - The ID of the swipeable element
-   * @param {number=} swipeThreshold - The distance (in pixels) that needs to be swiped for an action to occur. Default is 100.
-   * @param {number} minIndex - The minimum index that can be accessed in this SwipeNav
-   * @param {number} maxIndex - The maximum index that can be accessed in this SwipeNav
-   * @param {ISwipeFunc} swipeFunc - The callback function to be called when an action is performed on the SwipeNav.
-   */
+
   constructor(
     elementId: string,
     swipeThreshold: number = 100,
@@ -54,24 +43,10 @@ export default class SwipeNav {
     this.swipeElement.addEventListener("touchend", this.touchEnd.bind(this), false);
   }
 
-  /**
-   * Helper function to get the tag name of an HTML element.
-   *
-   * @param {HTMLElement} element - The HTML element to get the tag name from
-   * @returns {string} The tag name of the given element
-   */
   private static tagName = (element: HTMLElement): string => {
     return element.tagName.toLowerCase();
   };
 
-  /**
-   * Check if the given element is a disabled element for swiping.
-   *
-   * This function checks if the given element's node name is in the list of DISABLED_ELEMENTS. If it is, returns true; otherwise, returns false.
-   *
-   * @param {HTMLElement} element The element to check
-   * @returns {boolean} Whether the element is disabled or not
-   */
   private isDisabledElement = (element: HTMLElement): boolean => {
     if (this.disabledElements.includes(SwipeNav.tagName(element))) {
       return true;
@@ -79,11 +54,7 @@ export default class SwipeNav {
     return false;
   };
 
-  /**
-   * The touchstart event handler. It captures the initial position of a swipe gesture and checks if it's an allowed element for swiping.
-   *
-   * @param {TouchEvent} event - The touch event that triggered this function
-   */
+  /** Records where the touch started, or 0 on a disabled element. */
   private touchStart = (event: TouchEvent) => {
     const touch = event.targetTouches[0];
     const targetElement = touch.target as HTMLElement;
@@ -95,11 +66,7 @@ export default class SwipeNav {
     }
   };
 
-  /**
-   * The touchmove event handler. It captures the current position of a swipe gesture and checks if it's an allowed element for swiping.
-   *
-   * @param {TouchEvent} event - The touch event that triggered this function
-   */
+  /** Records where the touch is now, or 0 on a disabled element. */
   private touchMove = (event: TouchEvent) => {
     const touch = event.targetTouches[0];
     const targetElement = touch.target as HTMLElement;
@@ -111,13 +78,9 @@ export default class SwipeNav {
     }
   };
 
-  /**
-   * The touchend event handler. It determines whether a swipe action has been performed and, if so, adjusts the current index accordingly.
-   *
-   * @param none
-   */
+  /** A swipe past the threshold steps the index, if that stays in range. */
   private touchEnd = () => {
-    // both values should be non-zero
+    // 0 marks a touch on a disabled element
     if (this.endX !== 0 && this.startX !== 0) {
       if (this.endX - this.startX > this.swipeThreshold) {
         // Swipe right

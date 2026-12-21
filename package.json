@@ -5,12 +5,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "npm run build:favicon && hugo --minify && npm run build:functions",
+    "build": "npm run build:favicon && npm run build:background && hugo --minify && npm run build:functions",
+    "build:background": "node scripts/build-background.mjs",
     "build:favicon": "node scripts/build-favicon.mjs",
     "build:functions": "wrangler pages functions build --minify --outdir=./dist/worker/",
     "lint": "hk check --all",
     "format": "hk fix --all",
-    "dev": "npm run build:favicon && hugo --logLevel debug server --ignoreCache --disableFastRender",
+    "dev": "npm run build:favicon && npm run build:background && hugo --logLevel debug server --ignoreCache --disableFastRender",
     "dev:wrangler": "wrangler dev",
     "dev-host": "hugo --logLevel debug server --ignoreCache --disableFastRender --bind 0.0.0.0",
     "test": "vitest",
@@ -55,7 +56,6 @@
     "wrangler": "^4.176.0"
   },
   "dependencies": {
-    "axios": "^1.22.0",
     "openpgp": "^6.3.3",
     "resend": "^6.49.0"
   }

@@ -31,10 +31,7 @@
     {{ end }}
   {{ end }}
 
-  {{/* Discover schema.org names for every Class and Property declared in the graph. A Class/Property maps to
-    schema.org only if its schema.org/url or sameas points at https://schema.org/ ; anything else (self-links, dbpedia
-    targets) is ignored.
-  */}}
+  {{/* Map each Class/Property @id to a schema.org name, taken from its schema.org/url or sameas; other targets are ignored. */}}
   {{ $typeMap := dict }}
   {{ $propMap := dict }}
   {{ range $entry := $notes }}

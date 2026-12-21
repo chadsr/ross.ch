@@ -1,3 +1,13 @@
+{{- $opts := dict
+  "minify" (not hugo.IsDevelopment)
+  "sourceMap" (cond hugo.IsDevelopment "external" "")
+  "targetPath" "js/formWorker.js"
+  "externals" $.Site.Params.externalDeps
+}}
+{{- $worker := resources.Get "ts/formWorker.ts" | js.Build $opts }}
+{{- if not hugo.IsDevelopment }}
+  {{- $worker = $worker | fingerprint }}
+{{- end }}
 <section class="content-section content-contact">
   <div class="title-section">
     <h2>Contact</h2>
@@ -13,8 +23,8 @@
     </p>
   </div>
 
-  <form id="contact-form">
-    <p class="nojs warning-nojs">This contact form requires JavaScript to be enabled.</p>
+  <form id="contact-form" data-worker="{{ $worker.RelPermalink }}">
+    <noscript><p class="warning-nojs">This contact form requires JavaScript to be enabled.</p></noscript>
 
     <fieldset disabled>
       <div class="form-inputs">

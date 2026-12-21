@@ -7,93 +7,55 @@ const CLASS_ISO_BACK_RIGHT = "iso-back-right";
 const CLASS_ISO_BACK_LEFT = "iso-back-left";
 const CLASS_ISO_BOTTOM = "iso-bottom";
 const CLASS_ISO_GRID = "iso-grid";
+const SVG_ID = "isobg";
+const CLASS_ISO = "iso";
 
 export default class EscherCubes {
-  // renderEscherCubes(outer container id, svg container id, x offset from origin, y offset from origin, cube edge length in px, inner angle of cube)
-  static render(
-    containerId: string,
-    svgId: string,
-    xOffset: number,
-    yOffset: number,
-    cubeSize: number,
-    innerAngle: number,
-    sidePaddingPx: number,
-    renderHiddenSides = false,
-  ): void {
-    // Attempt to fetch the svg if it exists already
-    const existing = document.getElementById(svgId);
-    if (existing) {
-      existing.parentNode.removeChild(existing); // delete it if it already exists, because we are going to re-render it
-    }
+  // viewBox units per cube edge
+  private static readonly CUBE = 100;
 
-    // Render svg container
-    const parentSVG = document.createElementNS(SVG_NAMESPACE_URI, "svg");
-    parentSVG.setAttribute("id", svgId);
-    parentSVG.classList.add(svgId);
-
-    // Get the container and append the svgId to it
-    const container = document.getElementById(containerId);
-    const containerPosition = container.getBoundingClientRect();
-    container.append(parentSVG);
-
-    const xCount = Math.ceil(containerPosition.width / cubeSize);
-    const yCount = Math.ceil(containerPosition.height / cubeSize);
+  /**
+   * The lattice as one SVG. It starts half a cube above the viewBox, so a viewBox sized to the
+   * widest viewport lets narrower ones crop it.
+   */
+  static svg(width: number, height: number): string {
+    const cube = this.CUBE;
+    const innerAngle = 60;
+    const columns = Math.ceil(width / (2 * this.sineOf(innerAngle) * cube) + 0.5);
+    const rows = Math.ceil((height + cube / 2) / (cube * 1.5));
 
     const cubes: Array<[number, number, number]> = [];
-    let odd = true;
-    for (let y = 0; y < yCount; y++) {
-      for (let x = 0; x < xCount; x++) {
-        const zPos = y * 1.5 + yOffset;
-        const xPos = x + xOffset - (odd ? 0 : 0.5); // odd rows sit half a cube to the left
-        const yPos = xPos;
-        cubes.push([xPos, yPos, zPos]);
-        this.renderIsometricCube(parentSVG, cubeSize, innerAngle, xPos, yPos, zPos, sidePaddingPx, renderHiddenSides);
+    for (let z = 0; z < rows; z++) {
+      for (let x = 0; x < columns; x++) {
+        const column = x - (z % 2) * 0.5; // odd rows sit half a cube to the left
+        cubes.push([column, column, z * 1.5 - 0.5]);
       }
-      odd = !odd;
     }
 
-    // appended last so the grid paints above the face fills
-    const grid = document.createElementNS(SVG_NAMESPACE_URI, "path");
-    grid.setAttribute("class", CLASS_ISO_GRID);
-    grid.setAttribute("d", this.grid(cubes, cubeSize, innerAngle));
-    parentSVG.append(grid);
+    const cubesSvg = cubes.map(([x, , z]) => this.cube(x, z, innerAngle)).join("");
+    const grid = `<path class="${CLASS_ISO_GRID}" d="${this.grid(cubes, cube, innerAngle)}"/>`;
+
+    return (
+      `<svg xmlns="${SVG_NAMESPACE_URI}" id="${SVG_ID}" class="${SVG_ID}" viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMinYMin slice">` +
+      `${cubesSvg}${grid}</svg>`
+    );
   }
 
-  // renderIsometricCube(parent SVG element, length of cube edges in px, inner angle of cube, x position, y position, z position, bool to render hidden sides of cube)
-  static renderIsometricCube(
-    parentSVG: SVGElement,
-    cubeSize: number,
-    innerAngle: number,
-    xPos: number,
-    yPos: number,
-    zPos: number,
-    sidePaddingPx: number,
-    renderHiddenSides: boolean,
-  ): void {
-    const iso = document.createElementNS(SVG_NAMESPACE_URI, "g");
-    iso.setAttribute("class", "iso");
-    iso.setAttribute(
-      "transform",
-      "translate(" + this.calcX(cubeSize, innerAngle, xPos, yPos) + "," + this.calcY(cubeSize, xPos, yPos, zPos) + ")",
-    );
+  private static cube(x: number, z: number, innerAngle: number): string {
+    const round = (n: number) => Number(n.toFixed(3));
+    const faces = this.faces(this.CUBE, innerAngle, true)
+      .map(([className, matrix]) => {
+        const [a, b, c, d, e, f] = matrix.map(round);
+        return `<rect class="${className} ${CLASS_ISO_FACE}" width="${this.CUBE}" height="${this.CUBE}" transform="matrix(${a} ${b} ${c} ${d} ${e} ${f})"/>`;
+      })
+      .join("");
+    const origin = [this.calcX(this.CUBE, innerAngle, x, x), this.calcY(this.CUBE, x, x, z)].map(round);
 
-    for (const [className, matrix] of this.faces(cubeSize, innerAngle, renderHiddenSides)) {
-      const side = document.createElementNS(SVG_NAMESPACE_URI, "rect");
-      side.setAttribute("x", "0");
-      side.setAttribute("y", "0");
-      side.setAttribute("width", cubeSize.toString());
-      side.setAttribute("height", cubeSize.toString());
-      side.setAttribute("class", className + " " + CLASS_ISO_FACE);
-      side.setAttribute("transform", "matrix(" + matrix.join(" ") + ")");
-
-      iso.appendChild(side);
-    }
-
-    parentSVG.append(iso);
+    return `<g class="${CLASS_ISO}" transform="translate(${origin[0]} ${origin[1]})">${faces}</g>`;
   }
 
   static faces(cubeSize: number, innerAngle: number, renderHiddenSides: boolean): Array<[string, number[]]> {
-    const outerAngle = 90 - innerAngle; // Calculate the outer angle by subtracting the inner angle from 90 degrees
+    const outerAngle = 90 - innerAngle;
     const sineInner = this.sineOf(innerAngle);
     const sineOuter = this.sineOf(outerAngle);
 
