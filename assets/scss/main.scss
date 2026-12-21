@@ -27,6 +27,8 @@
 
   @supports (color: oklch(from red l c h)) {
     --accent-lighter: oklch(from var(--accent) calc(l + 0.15) c h);
+    --success-lighter: oklch(from var(--success) calc(l + 0.15) c h);
+    --error-lighter: oklch(from var(--error) calc(l + 0.15) c h);
   }
 
   --accent-ink: light-dark(var(--accent), var(--accent-lighter));
@@ -34,7 +36,9 @@
   // far end of the title sweep and favicon band
   --blush: #ff4cfd;
   --success: light-dark(oklch(60% 0.166 143deg), oklch(66% 0.166 143deg));
+  --success-lighter: light-dark(oklch(75% 0.166 143deg), oklch(81% 0.166 143deg));
   --error: light-dark(oklch(43% 0.171 28deg), oklch(46.5% 0.171 28deg));
+  --error-lighter: light-dark(oklch(58% 0.171 28deg), oklch(61.5% 0.171 28deg));
   --youtube: rgb(255 0 0);
   --linkedin: rgb(72 117 180);
   --github: rgb(71 139 230);
@@ -916,11 +920,15 @@ fieldset:not(:disabled) {
     &.error,
     &.error:hover {
       @include face("error");
+
+      outline-color: var(--error-lighter);
     }
 
     &.success,
     &.success:hover {
       @include face("success");
+
+      outline-color: var(--success-lighter);
     }
 
     &.threed-top:active {
