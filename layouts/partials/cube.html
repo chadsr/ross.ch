@@ -1,4 +1,10 @@
 <div id="content-cube" class="content-cube">
+  <div class="face face-top">
+    <div class="face-content"></div>
+  </div>
+  <div class="face face-bottom">
+    <div class="face-content"></div>
+  </div>
   <div id="about" class="face face-front">
     <div class="face-content">
       {{- partial "about.html" . -}}
@@ -18,11 +24,5 @@
     <div class="face-content">
       {{- partial "contact.html" . -}}
     </div>
-  </div>
-  <div class="face face-bottom">
-    <div class="face-content"></div>
-  </div>
-  <div class="face face-top">
-    <div class="face-content"></div>
   </div>
 </div>

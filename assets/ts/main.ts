@@ -25,7 +25,6 @@ const DEFAULT_ERROR_MESSAGE = "Server issue. Please try again later.";
 
 const MIN_SIDE = 0;
 const MAX_SIDE = 3;
-// The currently facing side of the content-cube
 let currentSide = MIN_SIDE;
 
 const CONTACT_BUTTON_TEXT = "Submit";

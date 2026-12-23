@@ -1,5 +1,6 @@
 @use "sass:list";
 @use "sass:map";
+@use "sass:math";
 
 /* Colours */
 :root {
@@ -10,20 +11,29 @@
   --side-light: 0.1;
   --side-dark: 0.04;
   --side-accent: var(--side-light); // the accent is one colour in both modes
+  --side-content: var(--step); // a bar's shaded side lands on the cards' rung
 
   // the neutrals, one ladder
   --backdrop: light-dark(oklch(90% 0 0deg), oklch(10% 0 0deg));
-  --backdrop-veil: light-dark(oklch(90% 0 0deg / 70%), oklch(10% 0 0deg / 50%));
-  --surface: light-dark(oklch(92.5% 0 0deg), oklch(20% 0 0deg)); // cards
+  --surface: light-dark(oklch(92.5% 0 0deg), oklch(20% 0 0deg)); // cards, and the bars' shaded 3d sides
   --content: light-dark(oklch(97.5% 0 0deg / 99%), oklch(25% 0 0deg / 99%)); // faces and bars
   --banner: light-dark(oklch(47.5% 0 0deg), oklch(30% 0 0deg)); // titles and buttons
   --ink: light-dark(oklch(30% 0 0deg), oklch(100% 0 0deg));
-  --line: light-dark(oklch(40% 0 0deg / 75%), oklch(50% 0 0deg / 75%));
-  --shadow: light-dark(oklch(30% 0 0deg / 50%), oklch(0% 0 0deg / 50%));
+  --on-content: var(--ink); // the text on a content face is the body's ink
+
+  // lighter in dark mode: faces are near-black
+  --line: light-dark(oklch(40% 0 0deg / 75%), oklch(70% 0 0deg / 75%));
 
   // hover faces, title sweep and favicon all start here
   --accent: #653195;
   --accent-lighter: #915fc6; // where relative colours are unsupported
+  --success: light-dark(oklch(60% 0.166 143deg), oklch(66% 0.166 143deg));
+  --success-lighter: light-dark(oklch(75% 0.166 143deg), oklch(81% 0.166 143deg));
+  --error: light-dark(oklch(43% 0.171 28deg), oklch(46.5% 0.171 28deg));
+  --error-lighter: light-dark(oklch(58% 0.171 28deg), oklch(61.5% 0.171 28deg));
+
+  // dark mode's success is light, so the ink is dark
+  --on-success: light-dark(white, var(--backdrop));
 
   @supports (color: oklch(from red l c h)) {
     --accent-lighter: oklch(from var(--accent) calc(l + 0.15) c h);
@@ -31,14 +41,8 @@
     --error-lighter: oklch(from var(--error) calc(l + 0.15) c h);
   }
 
-  --accent-ink: light-dark(var(--accent), var(--accent-lighter));
-
   // far end of the title sweep and favicon band
   --blush: #ff4cfd;
-  --success: light-dark(oklch(60% 0.166 143deg), oklch(66% 0.166 143deg));
-  --success-lighter: light-dark(oklch(75% 0.166 143deg), oklch(81% 0.166 143deg));
-  --error: light-dark(oklch(43% 0.171 28deg), oklch(46.5% 0.171 28deg));
-  --error-lighter: light-dark(oklch(58% 0.171 28deg), oklch(61.5% 0.171 28deg));
   --youtube: rgb(255 0 0);
   --linkedin: rgb(72 117 180);
   --github: rgb(71 139 230);
@@ -49,11 +53,6 @@
 }
 
 $filter-face-no-focus: brightness(50%);
-$brightness-hover-iso-top: 120%;
-$brightness-hover-iso-left: 100%;
-$brightness-hover-iso-right: 90%;
-$brightness-hover-iso-back: 60%;
-$brightness-hover-iso-bottom: 60%;
 
 /* Fonts */
 $font-macula: "Macula";
@@ -151,6 +150,7 @@ $cube-transition-duration: 500ms;
 // a face's 3d sides are lit from its own colour
 @mixin face($role) {
   --face: var(--#{$role});
+  --face-ink: var(--on-#{$role}, white); // the text that reads on this face
   --face-top: var(--face); // flat where relative colours are unsupported
   --face-bottom: var(--face);
 
@@ -163,14 +163,6 @@ $cube-transition-duration: 500ms;
     --face-bottom: light-dark(
       oklch(from var(--#{$role}) calc(l - var(--side-#{$role}, var(--side-light))) c h),
       oklch(from var(--#{$role}) calc(l - var(--side-#{$role}, var(--side-dark))) c h)
-    );
-    --line-top: light-dark(
-      oklch(from var(--#{$role}) calc(l + 2 * var(--side-#{$role}, var(--side-light))) c h),
-      oklch(from var(--#{$role}) calc(l + 2 * var(--side-#{$role}, var(--side-dark))) c h)
-    );
-    --line-bottom: light-dark(
-      oklch(from var(--#{$role}) calc(l - 2 * var(--side-#{$role}, var(--side-light))) c h),
-      oklch(from var(--#{$role}) calc(l - 2 * var(--side-#{$role}, var(--side-dark))) c h)
     );
   }
 
@@ -196,7 +188,7 @@ $cube-transition-duration: 500ms;
 
 %allow-select-text {
   user-select: text;
-  -webkit-tap-highlight-color: var(--accent-ink);
+  -webkit-tap-highlight-color: var(--accent);
 }
 
 %full-screen {
@@ -226,7 +218,7 @@ $threed-trim: 2 * $threed-tuck;
   left: 0;
   box-sizing: content-box;
   z-index: -2; // under the face's front, and under the face's own outline
-  outline: $outline-size dashed var(--threed-line, var(--line));
+  outline: $outline-size dashed var(--line);
   outline-offset: calc(-1 * $outline-size);
 
   @extend %transition-ease-in-out;
@@ -246,7 +238,6 @@ $threed-trim: 2 * $threed-tuck;
 
 %threed-side-top {
   --threed-height: 100%;
-  --threed-line: var(--line-top);
 
   &::before {
     @extend %threed-side;
@@ -280,7 +271,6 @@ $threed-trim: 2 * $threed-tuck;
 
 %threed-side-bottom {
   --threed-height: 100%;
-  --threed-line: var(--line-bottom);
 
   &::after {
     @extend %threed-side;
@@ -403,7 +393,7 @@ $face-backface-map: (
 
 /* Main styles */
 ::selection {
-  background: var(--accent-ink);
+  background: var(--accent);
   color: white;
 }
 
@@ -532,7 +522,7 @@ a {
   }
 
   &:hover {
-    color: var(--accent-ink);
+    color: var(--accent);
   }
 }
 
@@ -574,14 +564,6 @@ ul {
   @extend %macula;
 }
 
-.box-shadow::before {
-  content: "";
-  position: relative;
-  width: 100%;
-  top: 2px;
-  box-shadow: 0 0 4px 2px var(--shadow);
-}
-
 button {
   cursor: pointer;
   color: white;
@@ -608,7 +590,7 @@ fieldset {
   button {
     @extend %field-title-style;
 
-    color: white;
+    color: var(--face-ink);
   }
 }
 
@@ -663,11 +645,11 @@ nav {
 }
 
 .nav-label:hover {
-  color: var(--accent-ink);
+  color: var(--accent);
 }
 
 .nav-radio:checked ~ .nav-label {
-  color: var(--accent-ink);
+  color: var(--accent);
 }
 
 .nav-button {
@@ -704,8 +686,8 @@ nav {
 
   &:hover,
   &:focus {
-    color: var(--accent-ink);
-    border-color: var(--accent-ink);
+    color: var(--accent);
+    border-color: var(--accent);
   }
 }
 
@@ -796,9 +778,9 @@ footer {
 
     &:focus-visible + .theme-toggle {
       // not @extend %outline-dashed: that shared rule is emitted later and would reset the colour
-      outline: $outline-size dashed var(--accent-ink);
+      outline: $outline-size dashed var(--accent);
       outline-offset: calc(-1 * $outline-size);
-      color: var(--accent-ink);
+      color: var(--accent);
     }
   }
 }
@@ -822,7 +804,7 @@ button.threed-top {
     h1,
     h2,
     h3 {
-      color: white;
+      color: var(--face-ink);
       margin: 8px 4px;
     }
   }
@@ -845,7 +827,7 @@ button.threed-top {
   }
 
   label.title {
-    color: white;
+    color: var(--face-ink);
     line-height: 32px;
   }
 
@@ -887,7 +869,7 @@ fieldset:not(:disabled) {
     &.hover:hover,
     &.hover:has(input:focus),
     &.hover:has(textarea:focus) {
-      outline-color: var(--accent-ink);
+      outline-color: var(--accent);
       background-color: var(--surface);
 
       .title {
@@ -904,7 +886,7 @@ fieldset:not(:disabled) {
       }
 
       > textarea {
-        outline-color: var(--accent-ink);
+        outline-color: var(--accent);
         background-color: var(--surface);
       }
     }
@@ -939,7 +921,7 @@ fieldset:not(:disabled) {
 
 .warning-nojs {
   font-weight: bold;
-  color: var(--error);
+  color: light-dark(var(--error), var(--error-lighter)); // --error alone sinks into the dark faces
 }
 
 ul.social {
@@ -1036,7 +1018,7 @@ ul.social {
   @extend %hover;
 
   &:hover {
-    color: var(--accent-ink);
+    color: var(--accent);
   }
 
   > .icon {
@@ -1193,7 +1175,7 @@ ul.social {
       }
 
       .repo-stars > .icon {
-        fill: var(--accent-ink);
+        fill: var(--accent);
       }
 
       .feed-item-summary,
@@ -1202,7 +1184,7 @@ ul.social {
       }
 
       .icon {
-        fill: var(--accent-ink);
+        fill: var(--accent);
       }
     }
 
@@ -1213,6 +1195,38 @@ ul.social {
 }
 
 /* Escher cube background styles */
+$packet-width: 4px;
+$packet-gap: 96px;
+$packet-step: 700ms;
+
+// per side, so the sides never move in step
+$packets: (
+  top: (
+    pattern: 4px 139px 4px 161px 4px 132px,
+    cycle: 14s,
+    start: -3s,
+  ),
+  left: (
+    pattern: 4px 152px 4px 131px 4px 149px,
+    cycle: 23s,
+    start: -21s,
+  ),
+  right: (
+    pattern: 4px 168px 4px 119px 4px 145px,
+    cycle: 18s,
+    start: -9s,
+  ),
+);
+
+// lit faces are translucent
+$veil: (
+  "light": 70%,
+  "dark": 50%,
+);
+
+// opacity of the far faces' tint
+$far-tint: 20%;
+
 .isobg {
   z-index: 0;
 
@@ -1220,39 +1234,54 @@ ul.social {
 }
 
 // drawn by escher.ts, every cube edge once, so the faces carry no outline of their own
-// its viewBox scales the lattice with the viewport: non-scaling-stroke keeps stroke widths and dash lengths at their px size
 .iso-grid {
-  fill: none;
-  stroke: var(--line);
-  stroke-width: $outline-size;
-  stroke-dasharray: 3px 2px;
-  vector-effect: non-scaling-stroke;
+  // would steal the cubes' hover
+  pointer-events: none;
+
+  // own layer: hover frames would repaint it
+  will-change: transform;
+
+  @extend %stroke-grid;
 }
 
+// 100% not 50%: twice the speed
 @keyframes iso-dash {
   from {
     stroke-dashoffset: 0%;
   }
 
   to {
-    stroke-dashoffset: 50%;
+    stroke-dashoffset: 100%;
+  }
+}
+
+// one dash + gap, so the loop is seamless
+@keyframes iso-flow {
+  from {
+    stroke-dashoffset: 0;
+  }
+
+  to {
+    stroke-dashoffset: -#{$packet-width + $packet-gap};
   }
 }
 
 %stroke-network {
-  stroke: var(--accent-ink);
-  stroke-dasharray: 2px, 0, 0, 32px;
-  stroke-width: 2px;
+  stroke: var(--accent);
+  stroke-width: $packet-width;
   vector-effect: non-scaling-stroke;
-  stroke-linejoin: round;
-  stroke-linecap: round;
-  will-change: stroke-dashoffset;
+  stroke-linejoin: miter;
+  stroke-linecap: butt;
 }
 
-%stroke-network-animation {
-  animation: iso-dash 30s linear;
-  animation-iteration-count: infinite;
-  animation-direction: alternate;
+%stroke-grid {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: $outline-size;
+  stroke-dasharray: $outline-dash $outline-gap;
+
+  // keeps the line at its px size
+  vector-effect: non-scaling-stroke;
 }
 
 %outline-dashed {
@@ -1279,7 +1308,7 @@ ul.social {
 
     &:hover,
     &:active {
-      background: var(--accent-ink);
+      background: var(--accent);
     }
   }
 }
@@ -1298,75 +1327,107 @@ ul.social {
   @extend %hover;
 }
 
-// hovering a cube switches it on
 .iso {
-  > .iso-face {
-    stroke-opacity: 0;
+  // hidden until hover: any change repaints the whole svg
+  visibility: hidden;
 
-    @extend %stroke-network;
+  // stays visible during the fade-out
+  transition: visibility 0s linear 200ms;
+
+  @include face("content");
+
+  // only inherited custom properties cross into a <use>'s shadow tree
+  --on: 0;
+  --run: none;
+  --top: transparent;
+  --left: transparent;
+  --right: transparent;
+  --far: transparent;
+}
+
+.iso-flow {
+  --on: 0;
+
+  visibility: hidden;
+  fill: none;
+  stroke-dasharray: $packet-width $packet-gap;
+  stroke-opacity: var(--on);
+
+  // invisible, but would still trigger :hover
+  pointer-events: none;
+
+  // stays visible during the fade-out
+  transition:
+    all 200ms ease-in-out,
+    visibility 0s linear 200ms;
+  animation: var(--run) $packet-step linear infinite;
+
+  @extend %stroke-network;
+}
+
+#iso-cube {
+  .iso-face {
+    fill: transparent;
+
+    // still takes the pointer while its <use> is hidden
+    pointer-events: fill;
+    stroke-opacity: var(--on);
+
     @extend %transition-ease-in-out;
   }
 
-  > .iso-left {
-    fill: var(--backdrop);
+  // set at rest: easing between dash patterns makes the packets swell in
+  @each $face, $packet in $packets {
+    .iso-#{$face} {
+      fill: var(--#{$face});
+      stroke-dasharray: map.get($packet, "pattern");
+      animation: var(--run) map.get($packet, "cycle") linear map.get($packet, "start") infinite alternate;
+
+      @extend %stroke-network;
+    }
   }
 
-  > .iso-right {
-    fill: var(--backdrop);
+  .iso-back-left,
+  .iso-back-right,
+  .iso-bottom {
+    fill: var(--far);
   }
 
-  > .iso-top {
-    fill: var(--backdrop);
+  // the edges the grid leaves out
+  .iso-hidden {
+    stroke-opacity: var(--on);
+
+    @extend %stroke-grid;
+    @extend %transition-ease-in-out;
+  }
+}
+
+// hovering a cube switches its mesh on
+.iso-mesh:hover {
+  .iso {
+    visibility: visible;
+    transition-delay: 0s;
+
+    --on: 1;
+    --run: iso-dash;
+
+    // translucent, so the lattice behind shows through
+    @each $face, $tone in (top: "--face-top", left: "--face", right: "--face-bottom") {
+      --#{$face}: light-dark(
+        oklch(from var(#{$tone}) l c h / #{map.get($veil, "light")}),
+        oklch(from var(#{$tone}) l c h / #{map.get($veil, "dark")})
+      );
+    }
+
+    --far: oklch(from var(--accent) calc(l - var(--side-accent)) c h / #{$far-tint});
   }
 
-  > .iso-back-left {
-    fill: var(--backdrop);
-  }
+  .iso-flow {
+    visibility: visible;
+    transition-delay: 0s;
 
-  > .iso-back-right {
-    fill: var(--backdrop);
-  }
-
-  > .iso-bottom {
-    fill: var(--backdrop);
-  }
-
-  &:hover {
-    > .iso-face {
-      stroke-opacity: 1;
-
-      @extend %stroke-network-animation;
-    }
-
-    > .iso-left {
-      fill: var(--backdrop-veil);
-      filter: brightness($brightness-hover-iso-left);
-    }
-
-    > .iso-right {
-      fill: var(--backdrop-veil);
-      filter: brightness($brightness-hover-iso-right);
-    }
-
-    > .iso-top {
-      fill: var(--backdrop-veil);
-      filter: brightness($brightness-hover-iso-top);
-    }
-
-    > .iso-back-left {
-      fill: oklch(from var(--accent-ink) l c h / 20%);
-      filter: brightness($brightness-hover-iso-back);
-    }
-
-    > .iso-back-right {
-      fill: oklch(from var(--accent-ink) l c h / 20%);
-      filter: brightness($brightness-hover-iso-back);
-    }
-
-    > .iso-bottom {
-      fill: oklch(from var(--accent-ink) l c h / 20%);
-      filter: brightness($brightness-hover-iso-bottom);
-    }
+    --on: 1;
+    --run: iso-flow;
   }
 }
 
@@ -1518,9 +1579,16 @@ $i: 0;
     @include face("content");
     @extend %outline-dashed;
 
+    // overlaps joined edges while turning
+    box-shadow: 0 0 0 $outline-size var(--face);
+
     &.face-top {
       background-color: var(--face-top);
+      box-shadow: 0 0 0 $outline-size var(--face-top);
       filter: none;
+
+      // main has no pointer events
+      pointer-events: auto;
 
       > .face-content {
         background-color: var(--face-top);
@@ -1704,8 +1772,18 @@ footer.perspective {
 
 @mixin content-cube($size) {
   $cube-margin: 64px;
-  $eye: 2;
-  $top-face: calc($cube-margin / ($eye + 1));
+  $eye: 3;
+  $top-face-angle: 30deg;
+  $eye-ratio: math.div(math.tan($top-face-angle), 2);
+  $near: math.div(math.sqrt(2) - 1, 2);
+  $swing: (1 + $eye-ratio) * math.div($eye, $eye - $near) - 1 - $eye-ratio;
+  $top-turn: $eye-ratio * math.div(1 + $near, $eye + 1 + $near);
+  $bar-reach: $height-bar *
+    (1 + math.cos($threed-angle) + math.div($eye-above, $eye-distance) * math.sin($threed-angle));
+  $inset: math.max($cube-margin, $bar-reach + $outline-gap);
+  $fit: calc((100dvh - 2 * $inset) / (1 + 2 * math.max($swing, $top-turn)));
+  $size: min(#{$size}, #{$fit});
+  $eye-height: calc($size * $eye-ratio);
   $content-width: calc($size - 2 * $face-content-padding-large);
 
   // content faces are as wide as the face they sit on, minus its padding
@@ -1719,13 +1797,13 @@ footer.perspective {
     }
   }
 
-  // the cube keeps its own camera: two cube sizes in front, level with the top of its margin
+  // the cube keeps its own camera: three cube sizes in front
   .content-cube {
     width: $size;
     height: $size;
-    margin: calc($cube-margin + $top-face / 2) 0 calc($cube-margin - $top-face / 2);
+    margin: $cube-margin 0;
     perspective: calc($size * $eye);
-    perspective-origin: 50% (-1 * $cube-margin);
+    perspective-origin: 50% calc(-1 * $eye-height);
 
     .face {
       transform-origin: center center calc(-1 * ($size / 2));
@@ -1735,10 +1813,7 @@ footer.perspective {
 
 @include content-cube(80vmin);
 
-/* Max out the cube size after 1080px */
 @media only screen and (width >=1080px) and (height >=1080px) {
-  @include content-cube(1000px);
-
   .work-feed {
     display: grid;
     grid-auto-rows: 1fr;

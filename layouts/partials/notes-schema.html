@@ -1,11 +1,4 @@
-{{/* Renders one note as schema.org JSON-LD.
-
-  Every type and predicate is renamed through $typeMap / $propMap (built in notes.html) and dropped when it has no
-  schema.org mapping, so adding a mapping is a graph-only change.
-
-  Inputs: note (the note in RDF/JSON-LD expanded form), time (parsed dateCreated, or nil), typeMap and propMap
-  ({ custom URI -> schema.org short name }), entityIndex ({ @id -> { "type", "name" } }), publisher, image
-*/}}
+{{/* One note as schema.org JSON-LD; types and predicates unmapped in $typeMap / $propMap are dropped. */}}
 {{- $note := .note -}}
 {{- $time := .time -}}
 {{- $typeMap := .typeMap -}}
