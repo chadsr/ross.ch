@@ -158,7 +158,7 @@
                   {{ end }}
                 </div>
                 <div class="post-stats">
-                  <div class="post-stats-item post-date feed-item-info">
+                  <div class="post-stats-item post-date feed-item-info feed-item-date threed-top">
                     {{- partial "icons/calendar.html" . -}}
                     {{ time.Format $.Site.Params.dateFormat $time }}
                   </div>
@@ -170,7 +170,7 @@
                     {{ range $topic := $topicsSlice }}
                       {{ $topicString := (replace (index $topic "@id") "https://notes.ross.ch/#/page/" "") }}
                       {{ $topicId := (replace $topicString "%20" " ") }}
-                      <span class="feed-item-tag hover">{{ $topicId }}</span>
+                      <span class="feed-item-tag hover threed-top">{{ $topicId }}</span>
                     {{ end }}
                   </div>
                 {{ end }}

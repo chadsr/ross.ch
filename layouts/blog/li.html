@@ -6,18 +6,18 @@
     <div>
       {{ $readingTime := div (float .WordCount) .Site.Params.reading_speed }}
       {{ $readingTime = math.Ceil $readingTime }}
-      <span class=" feed-item-info feed-item-date hover">
+      <span class=" feed-item-info feed-item-date hover threed-top">
         {{- partial "icons/calendar.html" . -}}
         {{ .Params.date.Format .Site.Params.dateFormat }}
       </span>
-      <span class="feed-item-info feed-item-stats hover">
+      <span class="feed-item-info feed-item-stats hover threed-top">
         {{- partial "icons/hourglass.html" . -}}
         {{ $readingTime }} min
       </span>
     </div>
     <div class="feed-item-info feed-item-tags">
       {{ range $tag := (.Params.tags) }}
-        <span class="feed-item-tag hover">{{ $tag }}</span>
+        <span class="feed-item-tag hover threed-top">{{ $tag }}</span>
       {{ end }}
     </div>
     <div class="feed-item-content">

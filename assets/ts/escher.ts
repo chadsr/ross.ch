@@ -11,6 +11,7 @@ const CLASS_ISO_BACK_RIGHT = "iso-back-right";
 const CLASS_ISO_BACK_LEFT = "iso-back-left";
 const CLASS_ISO_BOTTOM = "iso-bottom";
 const CLASS_ISO_GRID = "iso-grid";
+const CLASS_ISO_GRID_SVG = "isobg-grid";
 const CLASS_ISO_HIDDEN = "iso-hidden";
 const CLASS_ISO_FLOW = "iso-flow";
 
@@ -170,12 +171,12 @@ export default class EscherCubes {
 
     const grid = [...edges(visible, cubes)].map((key) => "M" + key).join("");
     const scale = `scale(${step.map((n) => n.toFixed(3)).join(" ")})`;
+    const root = `<svg xmlns="${SVG_NAMESPACE_URI}" viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMinYMin slice"`;
 
-    // own layer, so hover animations don't repaint it
+    // the grid in a sibling <svg>, for its own layer
     return (
-      `<svg xmlns="${SVG_NAMESPACE_URI}" id="${SVG_ID}" class="${SVG_ID}" viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMinYMin slice">` +
-      `<defs>${CUBE}</defs><g transform="${scale}">${body}</g>` +
-      `<path class="${CLASS_ISO_GRID}" transform="${scale}" d="${grid}"/></svg>`
+      `${root} id="${SVG_ID}" class="${SVG_ID}"><defs>${CUBE}</defs><g transform="${scale}">${body}</g></svg>` +
+      `${root} class="${SVG_ID} ${CLASS_ISO_GRID_SVG}"><path class="${CLASS_ISO_GRID}" transform="${scale}" d="${grid}"/></svg>`
     );
   }
 

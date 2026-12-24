@@ -45,14 +45,14 @@
             </div>
 
             <div class="feed-item-info ">
-              <span class="repo-updated-date feed-item-date hover">
+              <span class="repo-updated-date feed-item-date hover threed-top">
                 {{- partial "icons/hourglass.html" . -}}
                 {{ $sortTime := time.AsTime $repo.sortDate }}
                 <p>
                   {{ time.Format $.Site.Params.dateFormat $sortTime }}
                 </p>
               </span>
-              <span class="repo-stars">
+              <span class="repo-stars threed-top">
                 {{- partial "icons/star.html" . -}}
                 <p>{{ $repo.stargazerCount }}</p>
               </span>
@@ -60,10 +60,10 @@
 
             <div class="feed-item-info feed-item-tags">
               {{ range first 2 $repo.languages }}
-                <span class="repo-language feed-item-tag hover">{{ . }}</span>
+                <span class="repo-language feed-item-tag hover threed-top">{{ . }}</span>
               {{ end }}
               {{ range first 3 $repo.topics }}
-                <span class="repo-tag feed-item-tag hover">{{ . }}</span>
+                <span class="repo-tag feed-item-tag hover threed-top">{{ . }}</span>
               {{ end }}
             </div>
             <div class="feed-item-content repo-content">

@@ -78,6 +78,7 @@ $outline-trail: linear-gradient(to right, #000 0 $outline-size, transparent $out
 $icon-size: $h3-size;
 $icon-size-social: $h4-size;
 $height-bar: 32px;
+$social-brands: youtube, linkedin, bluesky, github, gitlab, keybase, gpg; // each lights its link
 $cube-transition-duration: 500ms;
 
 @font-face {
@@ -301,7 +302,8 @@ $threed-trim: 2 * $threed-tuck;
 }
 
 // $below: the face hangs under its element, so the eye sits under the hinge too
-@mixin eye($width, $below: false) {
+// $from: where the eye's axis crosses the element
+@mixin eye($width, $below: false, $from: 50%) {
   $beyond: calc(-1 * $eye-above * $width);
 
   @if $below {
@@ -309,7 +311,90 @@ $threed-trim: 2 * $threed-tuck;
   }
 
   perspective: calc($eye-distance * $width);
-  perspective-origin: 50% $beyond;
+  perspective-origin: $from $beyond;
+}
+
+// on a flat box: the bar itself would project a slice twice
+// $below: the bar hangs under its cells
+@mixin bar-camera($below: false, $from: 50%) {
+  @include eye(100vw, $below, $from);
+}
+
+// lights a cell in its $role's face, lined with $line
+@mixin cell-lit($role, $line: var(--accent-lighter)) {
+  @include face($role);
+
+  --cell-line: #{$line};
+
+  &,
+  &::before,
+  &::after {
+    @extend %cell-edge-lit;
+  }
+}
+
+// a cell: a slice of the bar under a front
+// the next cell slides under its right edge: one line per boundary
+// $below: the bar hangs under its cells; $active: what lights the cell
+@mixin bar-cell($below, $active: null) {
+  position: relative;
+  transform-style: preserve-3d;
+
+  @extend %hover;
+  @extend %cell-edge;
+
+  box-sizing: border-box; // the edge is part of the cell's width
+
+  --face: transparent; // the slice and front show only with a face
+
+  $side: "::before";
+
+  @if $below {
+    @extend %threed-side-bottom;
+
+    --face-bottom: transparent;
+
+    $side: "::after";
+  } @else {
+    @extend %threed-side-top;
+
+    --face-top: transparent;
+  }
+
+  // the slice carries the cell's lines too
+  &#{$side} {
+    @extend %cell-edge;
+
+    @if not $below {
+      // the lighter line would vanish on the lit, lighter slice
+      --cell-line: var(--line);
+    }
+
+    // nothing hides a slice's tuck, so it is clipped at the hinge
+    @if $below {
+      clip-path: polygon(
+        -1px #{$threed-tuck},
+        calc(100% + 1px) #{$threed-tuck},
+        calc(100% + 1px) calc(100% + 1px),
+        -1px calc(100% + 1px)
+      );
+    } @else {
+      clip-path: polygon(
+        -1px -1px,
+        calc(100% + 1px) -1px,
+        calc(100% + 1px) calc(100% - #{$threed-tuck}),
+        -1px calc(100% - #{$threed-tuck})
+      );
+    }
+  }
+
+  color: var(--face-ink);
+
+  @if $active {
+    #{$active} {
+      @include cell-lit("accent");
+    }
+  }
 }
 
 @mixin rotate-faces($deg) {
@@ -520,10 +605,6 @@ a {
   &:focus {
     outline: none;
   }
-
-  &:hover {
-    color: var(--accent);
-  }
 }
 
 strong {
@@ -559,7 +640,7 @@ ul {
   display: inline-block;
   width: $icon-size;
   height: $icon-size;
-  fill: var(--ink);
+  fill: currentcolor; // follows the text, so it reads on a filled face
 
   @extend %macula;
 }
@@ -628,6 +709,10 @@ nav {
     justify-content: left;
     align-items: flex-start;
     flex-wrap: nowrap;
+    transform-style: preserve-3d;
+
+    // the list is the header's box
+    @include bar-camera($below: true);
   }
 }
 
@@ -641,21 +726,18 @@ nav {
   display: flex;
   align-items: center;
 
-  @extend %hover;
-}
-
-.nav-label:hover {
-  color: var(--accent);
-}
-
-.nav-radio:checked ~ .nav-label {
-  color: var(--accent);
+  @include bar-cell(true, "&:hover, .nav-radio:checked ~ &"); // the current page stays lit
 }
 
 .nav-button {
   display: flex;
   justify-content: center;
   align-items: center;
+  transform-style: preserve-3d;
+
+  & + & {
+    margin-left: -1 * $outline-size; // under the previous cell's edge
+  }
 }
 
 .nav-home {
@@ -680,14 +762,15 @@ nav {
   @extend %full-screen;
 }
 
-.link {
+.link,
+.post-text a {
   font-weight: 700;
   border-bottom: $outline-size dashed var(--ink);
 
   &:hover,
   &:focus {
-    color: var(--accent);
-    border-color: var(--accent);
+    color: light-dark(var(--accent), var(--accent-lighter)); // the accent alone sinks into the dark faces
+    border-color: currentcolor;
   }
 }
 
@@ -768,6 +851,11 @@ footer {
   display: grid;
   grid-template-columns: 1fr auto; // links take the row, the theme toggle sits at the end
 
+  // a flat box for the links' camera (see bar-camera)
+  > div {
+    height: 100%;
+  }
+
   @extend %threed-side-top;
 
   > input {
@@ -775,13 +863,6 @@ footer {
     width: 1px;
     height: 1px;
     opacity: 0;
-
-    &:focus-visible + .theme-toggle {
-      // not @extend %outline-dashed: that shared rule is emitted later and would reset the colour
-      outline: $outline-size dashed var(--accent);
-      outline-offset: calc(-1 * $outline-size);
-      color: var(--accent);
-    }
   }
 }
 
@@ -930,10 +1011,19 @@ ul.social {
   align-items: flex-start;
   flex-wrap: nowrap;
   height: inherit;
+  transform-style: preserve-3d;
+
+  // the list is the footer's box without the theme toggle
+  @include bar-camera($from: calc(50% + #{$width-icon-button} / 2));
 
   > .social-li {
     width: $width-icon-button;
     height: inherit;
+    transform-style: preserve-3d;
+
+    & + .social-li {
+      margin-left: -1 * $outline-size; // under the previous cell's edge
+    }
 
     > .social-link {
       display: flex;
@@ -943,66 +1033,18 @@ ul.social {
       width: 100%;
       height: 100%;
 
+      @include bar-cell(false);
+
       .social-icon {
         width: $icon-size-social;
         height: $icon-size-social;
-
-        @extend %hover;
       }
 
-      &.youtube {
-        &:hover {
-          > .social-icon {
-            fill: var(--youtube);
-          }
-        }
-      }
-
-      &.linkedin {
-        &:hover {
-          > .social-icon {
-            fill: var(--linkedin);
-          }
-        }
-      }
-
-      &.bluesky {
-        &:hover {
-          > .social-icon {
-            fill: var(--bluesky);
-          }
-        }
-      }
-
-      &.github {
-        &:hover {
-          > .social-icon {
-            fill: var(--github);
-          }
-        }
-      }
-
-      &.gitlab {
-        &:hover {
-          > .social-icon {
-            fill: var(--gitlab);
-          }
-        }
-      }
-
-      &.keybase {
-        &:hover {
-          > .social-icon {
-            fill: var(--keybase);
-          }
-        }
-      }
-
-      &.gpg {
-        &:hover {
-          > .social-icon {
-            fill: var(--gpg);
-          }
+      // the brand lights the link, outlined in its shade
+      @each $brand in $social-brands {
+        &.#{$brand}:hover,
+        &.#{$brand}:focus-visible {
+          @include cell-lit($brand, var(--face-top));
         }
       }
     }
@@ -1015,10 +1057,18 @@ ul.social {
   place-items: center;
   width: $width-icon-button;
 
-  @extend %hover;
+  // the footer's camera, from the bar's last cell
+  @include bar-camera($from: calc(#{$width-icon-button} - 50vw));
+  @include bar-cell(false, "&:hover, footer > input:focus-visible + &");
 
-  &:hover {
-    color: var(--accent);
+  // flat: its slice is its own child, unlike a link's
+  transform-style: flat;
+
+  // the bar's outline is its right edge, its own outline its left
+  &,
+  &::before {
+    @extend %cell-edge-none;
+    @extend %cell-edge-own;
   }
 
   > .icon {
@@ -1051,30 +1101,6 @@ ul.social {
 }
 
 /* Blog and Repositories */
-.repo-stars > .icon {
-  @extend %transition-ease-in-out;
-}
-
-.feed-item-tag {
-  color: white;
-  background-color: var(--banner);
-  padding: 4px 8px;
-
-  @extend %outline-dashed;
-}
-
-.feed-item-date,
-.repo-stars {
-  gap: 4px;
-  display: inline-flex;
-  justify-content: center;
-  align-items: center;
-
-  > p {
-    margin: 0;
-  }
-}
-
 .feed-item-summary,
 .feed-item-info {
   color: var(--ink);
@@ -1090,11 +1116,45 @@ ul.social {
   text-align: center;
   font-size: 14px;
   line-height: 14px;
-  margin-top: 8px;
+  margin-top: 28px; // room for the top sides of the blocks below
+}
+
+// a card's blocks: title, date, reading time, stars, tags
+// .threed-top stands in for the reading time's class, which purgecss drops
+$card-chips: ".feed-item-date, .repo-stars, .feed-item-tag, .feed-item-info.threed-top";
+$card-blocks: ".feed-item-title, #{$card-chips}";
+
+#{$card-blocks} {
+  @extend %block;
+}
+
+// a title's side without `perspective` (see content-cube)
+#{$card-chips} {
+  @extend %threed-side-top;
+
+  position: relative;
+  isolation: isolate; // the stacking context `perspective` used to give
+
+  @include face("banner");
+
+  gap: 4px;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  padding: 4px 8px;
+
+  > .icon {
+    width: 1em; // a line tall: an icon adds no height
+    height: 1em;
+  }
+
+  > p {
+    margin: 0;
+  }
 }
 
 .feed-item-tags {
-  padding: 8px;
+  padding: 0 8px 8px; // the row's margin is the top padding
 }
 
 .post {
@@ -1163,28 +1223,8 @@ ul.social {
     &.hover:hover {
       outline-color: var(--accent-lighter);
 
-      .feed-item-title {
-        @include face("accent");
-
-        outline-color: var(--accent-lighter);
-      }
-
-      .feed-item-tag {
-        background-color: var(--accent);
-        outline-color: var(--accent-lighter);
-      }
-
-      .repo-stars > .icon {
-        fill: var(--accent);
-      }
-
-      .feed-item-summary,
-      .feed-item-info {
-        color: var(--ink);
-      }
-
-      .icon {
-        fill: var(--accent);
+      #{$card-blocks} {
+        @extend %block-active;
       }
     }
 
@@ -1235,13 +1275,16 @@ $far-tint: 20%;
 
 // drawn by escher.ts, every cube edge once, so the faces carry no outline of their own
 .iso-grid {
+  @extend %stroke-grid;
+}
+
+// the <svg> around .iso-grid: its layer would blur on the path
+.isobg-grid {
   // would steal the cubes' hover
   pointer-events: none;
 
   // own layer: hover frames would repaint it
   will-change: transform;
-
-  @extend %stroke-grid;
 }
 
 // 100% not 50%: twice the speed
@@ -1280,6 +1323,11 @@ $far-tint: 20%;
   stroke-width: $outline-size;
   stroke-dasharray: $outline-dash $outline-gap;
 
+  // Gecko and WebKit dash 3/3, Blink 3/2: the grid takes its engine's
+  @supports (-moz-appearance: none) or (-webkit-hyphens: none) {
+    stroke-dasharray: $outline-dash $outline-dash;
+  }
+
   // keeps the line at its px size
   vector-effect: non-scaling-stroke;
 }
@@ -1317,6 +1365,44 @@ $far-tint: 20%;
   cursor: pointer;
 
   @extend %transition-ease-in-out;
+}
+
+// a block: a face on a lit side, in a dashed outline
+%block {
+  @extend %outline-dashed;
+  @extend %hover;
+
+  color: var(--face-ink);
+}
+
+// the accent's own ink and brighter outline
+%block-active {
+  @include face("accent");
+
+  outline-color: var(--accent-lighter);
+}
+
+// its own right edge; the bar's outline covers the rest until the cell is lit
+%cell-edge {
+  border-right: $outline-size dashed var(--line);
+  outline: $outline-size dashed transparent;
+  outline-offset: calc(-1 * $outline-size);
+}
+
+// lit: the outline takes over, in the cell's line
+%cell-edge-lit {
+  border-right-color: transparent;
+  outline-color: var(--cell-line);
+}
+
+// the last cell: the bar's outline is its right edge
+%cell-edge-none {
+  border-right: 0;
+}
+
+// with no cell before it: its outline is drawn from the start
+%cell-edge-own {
+  outline-color: var(--line);
 }
 
 .scrollable {
@@ -1797,6 +1883,14 @@ footer.perspective {
     }
   }
 
+  // the same camera on the side's transform: a perspective per block skipped frames
+  $above: calc(#{$eye-above} * #{$content-width});
+
+  .threed-top:not(.perspective)::before {
+    transform: translateY(calc(-1 * #{$above})) perspective(calc(#{$eye-distance} * #{$content-width}))
+      translateY(#{$above}) rotateX($threed-angle);
+  }
+
   // the cube keeps its own camera: three cube sizes in front
   .content-cube {
     width: $size;
@@ -1827,9 +1921,26 @@ footer.perspective {
     @for $i from 1 through 10 {
       li:first-child:nth-last-child(#{$i}),
       li:first-child:nth-last-child(#{$i}) ~ li {
-        width: calc(100% / $i);
+        // wider than 1/i, for every cell but the first slides under the one before
+        width: calc((100% + #{$i - 1} * #{$outline-size}) / #{$i});
       }
     }
+  }
+
+  // the labels no longer touch, so each draws its left edge too
+  .nav-label {
+    border-left: $outline-size dashed var(--line);
+  }
+
+  // the toggle closes the row, over the last link's edge
+  footer > div {
+    margin-right: -1 * $outline-size;
+  }
+
+  // a link before it draws the toggle's left edge
+  label.theme-toggle,
+  label.theme-toggle::before {
+    outline-color: transparent;
   }
 }
 
