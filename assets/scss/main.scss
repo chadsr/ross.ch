@@ -67,7 +67,8 @@ $h4-size: 1.1rem;
 /* Other */
 $face-content-padding-large: calc(4vmin + 4px);
 $threed-gap: 48px; // TODO: make this dynamic with threed height
-$block-room: 26px; // a block's top side rises about half of this
+$block-room: 28px; // a block's top side rises about half of this
+$row-room: 26px;
 $threed-angle: 60deg;
 $eye-distance: 0.5; // Every face is seen through one camera
 $eye-above: 0.1;
@@ -1116,7 +1117,7 @@ ul.social {
   display: flex;
   flex-flow: wrap;
   align-items: center;
-  gap: $block-room 8px; // room for a wrapped row's top sides
+  gap: $row-room 8px; // room for a wrapped row's top sides
   justify-content: center;
   text-align: center;
   font-size: 14px;
@@ -1159,6 +1160,7 @@ $card-blocks: ".feed-item-title, #{$card-chips}";
 }
 
 .feed-item-tags {
+  margin-top: $row-room;
   padding: 0 8px 8px; // the row's margin is the top padding
 }
 
