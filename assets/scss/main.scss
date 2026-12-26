@@ -67,7 +67,7 @@ $h4-size: 1.1rem;
 /* Other */
 $face-content-padding-large: calc(4vmin + 4px);
 $threed-gap: 48px; // TODO: make this dynamic with threed height
-$block-room: 28px; // a block's top side rises about half of this
+$block-room: 26px; // a block's top side rises about half of this
 $threed-angle: 60deg;
 $eye-distance: 0.5; // Every face is seen through one camera
 $eye-above: 0.1;
@@ -1072,10 +1072,9 @@ ul.social {
   // flat: its slice is its own child, unlike a link's
   transform-style: flat;
 
-  // the bar's outline is its right edge, its own outline its left
+  // no link before it: a left border is its edge, the bar's outline its right
   &,
   &::before {
-    @extend %cell-edge-last;
     @extend %cell-edge-own;
   }
 
@@ -1150,8 +1149,8 @@ $card-blocks: ".feed-item-title, #{$card-chips}";
   padding: 4px 8px;
 
   > .icon {
-    width: 1em; // a line tall: an icon adds no height
-    height: 1em;
+    width: 18px;
+    height: 18px;
   }
 
   > p {
@@ -1397,18 +1396,14 @@ $far-tint: 20%;
 
 // lit: the outline takes over, in the cell's line
 %cell-edge-lit {
-  border-right-color: transparent;
+  border-color: transparent;
   outline-color: var(--cell-line);
 }
 
-// the last cell: the bar's outline is its right edge
-%cell-edge-last {
-  border-right-color: transparent;
-}
-
-// with no cell before it: its outline is drawn from the start
+// with no cell before it: a left border is its edge, as a link's right
 %cell-edge-own {
-  outline-color: var(--line);
+  border-right: 0;
+  border-left: $outline-size dashed var(--line);
 }
 
 .scrollable {
@@ -1953,7 +1948,7 @@ footer.perspective {
   // a link before it draws the toggle's left edge
   label.theme-toggle,
   label.theme-toggle::before {
-    outline-color: transparent;
+    border-left-color: transparent;
   }
 }
 
