@@ -67,6 +67,7 @@ $h4-size: 1.1rem;
 /* Other */
 $face-content-padding-large: calc(4vmin + 4px);
 $threed-gap: 48px; // TODO: make this dynamic with threed height
+$block-room: 28px; // a block's top side rises about half of this
 $threed-angle: 60deg;
 $eye-distance: 0.5; // Every face is seen through one camera
 $eye-above: 0.1;
@@ -851,6 +852,9 @@ footer {
   display: grid;
   grid-template-columns: 1fr auto; // links take the row, the theme toggle sits at the end
 
+  // a social link's and the theme toggle's width
+  --cell: #{$width-icon-button};
+
   // a flat box for the links' camera (see bar-camera)
   > div {
     height: 100%;
@@ -1005,6 +1009,19 @@ fieldset:not(:disabled) {
   color: light-dark(var(--error), var(--error-lighter)); // --error alone sinks into the dark faces
 }
 
+/* theme toggle: same box and icon size as the social buttons */
+ul.social > .social-li,
+footer > .theme-toggle {
+  width: var(--cell);
+  height: $height-bar;
+}
+
+.social-icon,
+.theme-toggle > .icon {
+  width: $icon-size-social;
+  height: $icon-size-social;
+}
+
 ul.social {
   display: flex;
   justify-content: left;
@@ -1013,12 +1030,10 @@ ul.social {
   height: inherit;
   transform-style: preserve-3d;
 
-  // the list is the footer's box without the theme toggle
-  @include bar-camera($from: calc(50% + #{$width-icon-button} / 2));
+  // the list starts at the bar's left edge
+  @include bar-camera($from: 50vw);
 
   > .social-li {
-    width: $width-icon-button;
-    height: inherit;
     transform-style: preserve-3d;
 
     & + .social-li {
@@ -1035,11 +1050,6 @@ ul.social {
 
       @include bar-cell(false);
 
-      .social-icon {
-        width: $icon-size-social;
-        height: $icon-size-social;
-      }
-
       // the brand lights the link, outlined in its shade
       @each $brand in $social-brands {
         &.#{$brand}:hover,
@@ -1051,14 +1061,12 @@ ul.social {
   }
 }
 
-/* theme toggle: same box and icon size as the social buttons */
 .theme-toggle {
   display: grid;
   place-items: center;
-  width: $width-icon-button;
 
   // the footer's camera, from the bar's last cell
-  @include bar-camera($from: calc(#{$width-icon-button} - 50vw));
+  @include bar-camera($from: calc(var(--cell) - 50vw));
   @include bar-cell(false, "&:hover, footer > input:focus-visible + &");
 
   // flat: its slice is its own child, unlike a link's
@@ -1067,14 +1075,12 @@ ul.social {
   // the bar's outline is its right edge, its own outline its left
   &,
   &::before {
-    @extend %cell-edge-none;
+    @extend %cell-edge-last;
     @extend %cell-edge-own;
   }
 
   > .icon {
     grid-area: 1 / 1; // sun and moon stacked in the same cell
-    width: $icon-size-social;
-    height: $icon-size-social;
 
     // only the icon of the current scheme is painted (sun first, then moon, as in the template)
     &:first-of-type {
@@ -1111,12 +1117,12 @@ ul.social {
   display: flex;
   flex-flow: wrap;
   align-items: center;
-  gap: 8px;
+  gap: $block-room 8px; // room for a wrapped row's top sides
   justify-content: center;
   text-align: center;
   font-size: 14px;
   line-height: 14px;
-  margin-top: 28px; // room for the top sides of the blocks below
+  margin-top: $block-room; // room for the top sides of the blocks below
 }
 
 // a card's blocks: title, date, reading time, stars, tags
@@ -1396,8 +1402,8 @@ $far-tint: 20%;
 }
 
 // the last cell: the bar's outline is its right edge
-%cell-edge-none {
-  border-right: 0;
+%cell-edge-last {
+  border-right-color: transparent;
 }
 
 // with no cell before it: its outline is drawn from the start
@@ -1915,21 +1921,28 @@ footer.perspective {
   }
 }
 
+// wider than 1/$cells: every cell but the first slides under the one before
+@function cell-share($cells) {
+  @return calc((100vw + #{$cells - 1} * #{$outline-size}) / #{$cells});
+}
+
 @mixin elastic-nav() {
-  nav > ul.full-width,
-  .social.social.full-width {
-    @for $i from 1 through 10 {
-      li:first-child:nth-last-child(#{$i}),
-      li:first-child:nth-last-child(#{$i}) ~ li {
-        // wider than 1/i, for every cell but the first slides under the one before
-        width: calc((100% + #{$i - 1} * #{$outline-size}) / #{$i});
-      }
+  // the theme toggle counts as a social link's cell
+  @for $i from 1 through 10 {
+    nav > ul.full-width > li:first-child:nth-last-child(#{$i}),
+    nav > ul.full-width > li:first-child:nth-last-child(#{$i}) ~ li {
+      width: cell-share($i);
+    }
+
+    footer:has(ul.social > li:first-child:nth-last-child(#{$i})) {
+      --cell: #{cell-share($i + 1)};
     }
   }
 
-  // the labels no longer touch, so each draws its left edge too
+  // a label fills its column: the cells tile the bar, as on a wide screen
   .nav-label {
-    border-left: $outline-size dashed var(--line);
+    width: 100%;
+    justify-content: center;
   }
 
   // the toggle closes the row, over the last link's edge
