@@ -400,19 +400,23 @@ $threed-trim: 2 * $threed-tuck;
 }
 
 @mixin rotate-faces($deg) {
-  .face-front {
+  .face-front,
+  .edge-about {
     transform: rotateY($deg);
   }
 
-  .face-left {
+  .face-left,
+  .edge-contact {
     transform: rotateY(-90deg + $deg);
   }
 
-  .face-right {
+  .face-right,
+  .edge-work {
     transform: rotateY(90deg + $deg);
   }
 
-  .face-back {
+  .face-back,
+  .edge-notes {
     transform: rotateY(180deg + $deg);
   }
 
@@ -446,6 +450,16 @@ $face-backface-map: (
 
   #content-cube {
     @include rotate-faces($deg);
+
+    // side edges are foreshortened ~7x, so their dashes stretch to keep the rhythm
+    > .edge {
+      --edge-scale: 7;
+    }
+
+    .edge-#{$face-name},
+    .edge-#{$backface-name} {
+      --edge-scale: 1;
+    }
 
     ##{$face-name} {
       filter: none;
@@ -1527,6 +1541,13 @@ $far-tint: 20%;
   initial-value: 0;
 }
 
+// registered, so a turn can stretch the side edges' dashes
+@property --edge-scale {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+
 @keyframes scroll-cue {
   0% {
     opacity: 0;
@@ -1822,6 +1843,26 @@ $i: 0;
       }
     }
   }
+
+  // the top face is seen edge-on, so its outline squashes to a hairline; these
+  // trace the same edges in the side faces' planes, where they stay 1px tall
+  > .edge {
+    position: absolute;
+    top: -1 * $outline-size;
+    left: 0;
+    width: 100%;
+    height: $outline-size;
+    backface-visibility: visible;
+    pointer-events: none;
+    transition:
+      transform $cube-transition-duration ease-in-out,
+      --edge-scale $cube-transition-duration ease-in-out;
+    background: repeating-linear-gradient(
+      90deg,
+      var(--line) 0 calc($outline-dash * var(--edge-scale)),
+      transparent 0 calc($outline-period * var(--edge-scale))
+    );
+  }
 }
 
 .perspective {
@@ -1902,7 +1943,8 @@ footer.perspective {
     perspective: calc($size * $eye);
     perspective-origin: 50% calc(-1 * $eye-height);
 
-    .face {
+    .face,
+    .edge {
       transform-origin: center center calc(-1 * ($size / 2));
     }
   }
