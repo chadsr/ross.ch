@@ -1256,24 +1256,25 @@ $card-blocks: ".feed-item-title, #{$card-chips}";
 }
 
 /* Escher cube background styles */
-$packet-width: 4px;
-$packet-gap: 96px;
+$packet-width: 2px;
+$packet-length: 12px;
+$packet-gap: 88px;
 $packet-step: 700ms;
 
 // per side, so the sides never move in step
 $packets: (
   top: (
-    pattern: 4px 139px 4px 161px 4px 132px,
+    pattern: 12px 139px 12px 161px 12px 132px,
     cycle: 14s,
     start: -3s,
   ),
   left: (
-    pattern: 4px 152px 4px 131px 4px 149px,
+    pattern: 12px 152px 12px 131px 12px 149px,
     cycle: 23s,
     start: -21s,
   ),
   right: (
-    pattern: 4px 168px 4px 119px 4px 145px,
+    pattern: 12px 168px 12px 119px 12px 145px,
     cycle: 18s,
     start: -9s,
   ),
@@ -1326,7 +1327,7 @@ $far-tint: 20%;
   }
 
   to {
-    stroke-dashoffset: -#{$packet-width + $packet-gap};
+    stroke-dashoffset: -#{$packet-length + $packet-gap};
   }
 }
 
@@ -1453,7 +1454,7 @@ $far-tint: 20%;
 
   visibility: hidden;
   fill: none;
-  stroke-dasharray: $packet-width $packet-gap;
+  stroke-dasharray: $packet-length $packet-gap;
   stroke-opacity: var(--on);
 
   // invisible, but would still trigger :hover
