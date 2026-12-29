@@ -95,8 +95,8 @@ export default class EscherCubes {
   static readonly SIZE = 64;
 
   /** The fewest and the most cubes in a mesh, a hover group. */
-  static readonly MESH_MIN = 2;
-  static readonly MESH_MAX = 4;
+  static readonly MESH_MIN = 3;
+  static readonly MESH_MAX = 6;
 
   /** Mesh radius, in cube edges. */
   static readonly MESH_REACH = 6;
