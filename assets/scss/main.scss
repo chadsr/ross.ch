@@ -58,7 +58,6 @@ $filter-face-no-focus: brightness(50%);
 $font-macula: "Macula";
 $font-space-grotesk: "Space Grotesk Variable";
 $font-main: $font-space-grotesk;
-$width-icon-button: 48px;
 $h1-size: clamp(1.6rem, -0.875rem + 8.333vmin, 4rem);
 $h2-size: clamp(1.4rem, -0.875rem + 8.333vmin, 2rem);
 $h3-size: 1.2rem;
@@ -79,7 +78,7 @@ $outline-period: $outline-dash + $outline-gap;
 $outline-trail: linear-gradient(to right, #000 0 $outline-size, transparent $outline-size);
 $icon-size: $h3-size;
 $icon-size-social: $h4-size;
-$height-bar: 32px;
+$height-bar: 36px;
 $social-brands: youtube, linkedin, bluesky, github, gitlab, keybase, gpg; // each lights its link
 $cube-transition-duration: 500ms;
 
@@ -849,8 +848,13 @@ footer {
   height: $height-bar;
   position: fixed;
   z-index: 3;
+}
 
-  @extend %outline-dashed;
+header::before,
+footer::after {
+  height: 100%;
+  box-sizing: border-box;
+  border: $outline-size dashed var(--line);
 }
 
 header {
@@ -867,7 +871,7 @@ footer {
   grid-template-columns: 1fr auto; // links take the row, the theme toggle sits at the end
 
   // a social link's and the theme toggle's width
-  --cell: #{$width-icon-button};
+  --cell: #{$height-bar};
 
   // a flat box for the links' camera (see bar-camera)
   > div {
