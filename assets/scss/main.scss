@@ -1260,24 +1260,24 @@ $card-blocks: ".feed-item-title, #{$card-chips}";
 
 /* Escher cube background styles */
 $lattice-width: $outline-size * 0.5;
-$packet-length: 12px;
+$packet-length: 6px;
 $packet-gap: 88px;
 $packet-step: 700ms;
 
 // per side, so the sides never move in step
 $packets: (
   top: (
-    pattern: 12px 139px 12px 161px 12px 132px,
+    pattern: $packet-length 139px $packet-length 161px $packet-length 132px,
     cycle: 14s,
     start: -3s,
   ),
   left: (
-    pattern: 12px 152px 12px 131px 12px 149px,
+    pattern: $packet-length 152px $packet-length 131px $packet-length 149px,
     cycle: 23s,
     start: -21s,
   ),
   right: (
-    pattern: 12px 168px 12px 119px 12px 145px,
+    pattern: $packet-length 168px $packet-length 119px $packet-length 145px,
     cycle: 18s,
     start: -9s,
   ),
@@ -1335,8 +1335,8 @@ $far-tint: 20%;
 }
 
 %stroke-network {
-  stroke: var(--accent);
-  stroke-width: $lattice-width;
+  stroke: light-dark(var(--accent), var(--accent-lighter));
+  stroke-width: $outline-size;
   vector-effect: non-scaling-stroke;
   stroke-linejoin: miter;
   stroke-linecap: butt;
