@@ -720,15 +720,15 @@ body:has(#nav-radio-contact:checked) {
 
 nav {
   > ul {
-    width: inherit;
-    display: flex;
-    justify-content: left;
-    align-items: flex-start;
-    flex-wrap: nowrap;
+    width: fit-content;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    align-items: start;
     transform-style: preserve-3d;
 
-    // the list is the header's box
-    @include bar-camera($below: true);
+    // the list starts at the bar's left edge
+    @include bar-camera($below: true, $from: 50vw);
   }
 }
 
@@ -741,6 +741,8 @@ nav {
   padding: 0 16px;
   display: flex;
   align-items: center;
+  justify-content: center;
+  width: 100%;
 
   @include bar-cell(true, "&:hover, .nav-radio:checked ~ &"); // the current page stays lit
 }
@@ -750,10 +752,7 @@ nav {
   justify-content: center;
   align-items: center;
   transform-style: preserve-3d;
-
-  & + & {
-    margin-left: -1 * $outline-size; // under the previous cell's edge
-  }
+  margin-right: -1 * $outline-size; // the next cell slides under this one's edge
 }
 
 .nav-home {
@@ -1977,12 +1976,6 @@ footer.perspective {
     footer:has(ul.social > li:first-child:nth-last-child(#{$i})) {
       --cell: #{cell-share($i + 1)};
     }
-  }
-
-  // a label fills its column: the cells tile the bar, as on a wide screen
-  .nav-label {
-    width: 100%;
-    justify-content: center;
   }
 
   // the toggle closes the row, over the last link's edge
