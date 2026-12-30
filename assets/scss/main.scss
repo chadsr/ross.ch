@@ -14,9 +14,9 @@
   --side-content: var(--step); // a bar's shaded side lands on the cards' rung
 
   // the neutrals, one ladder
-  --backdrop: light-dark(oklch(90% 0 0deg), oklch(10% 0 0deg));
-  --surface: light-dark(oklch(92.5% 0 0deg), oklch(20% 0 0deg)); // cards, and the bars' shaded 3d sides
-  --content: light-dark(oklch(97.5% 0 0deg / 99%), oklch(25% 0 0deg / 99%)); // faces and bars
+  --backdrop: light-dark(oklch(92% 0 0deg), oklch(10% 0 0deg));
+  --surface: light-dark(oklch(95% 0 0deg), oklch(20% 0 0deg)); // cards, and the bars' shaded 3d sides
+  --content: light-dark(oklch(100% 0 0deg / 99%), oklch(25% 0 0deg / 99%)); // faces and bars
   --banner: light-dark(oklch(47.5% 0 0deg), oklch(30% 0 0deg)); // titles and buttons
   --ink: light-dark(oklch(30% 0 0deg), oklch(100% 0 0deg));
   --on-content: var(--ink); // the text on a content face is the body's ink
@@ -1255,7 +1255,7 @@ $card-blocks: ".feed-item-title, #{$card-chips}";
 }
 
 /* Escher cube background styles */
-$packet-width: 2px;
+$lattice-width: $outline-size * 0.5;
 $packet-length: 12px;
 $packet-gap: 88px;
 $packet-step: 700ms;
@@ -1332,7 +1332,7 @@ $far-tint: 20%;
 
 %stroke-network {
   stroke: var(--accent);
-  stroke-width: $packet-width;
+  stroke-width: $lattice-width;
   vector-effect: non-scaling-stroke;
   stroke-linejoin: miter;
   stroke-linecap: butt;
@@ -1341,7 +1341,7 @@ $far-tint: 20%;
 %stroke-grid {
   fill: none;
   stroke: var(--line);
-  stroke-width: $outline-size;
+  stroke-width: $lattice-width;
   stroke-dasharray: $outline-dash $outline-gap;
 
   // Gecko and WebKit dash 3/3, Blink 3/2: the grid takes its engine's
