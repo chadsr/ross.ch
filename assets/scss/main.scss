@@ -78,7 +78,7 @@ $outline-period: $outline-dash + $outline-gap;
 $outline-trail: linear-gradient(to right, #000 0 $outline-size, transparent $outline-size);
 $icon-size: $h3-size;
 $icon-size-social: $h4-size;
-$height-bar: 36px;
+$height-bar: 32px;
 $social-brands: youtube, linkedin, bluesky, github, gitlab, keybase, gpg; // each lights its link
 $cube-transition-duration: 500ms;
 
@@ -871,7 +871,7 @@ footer {
   grid-template-columns: 1fr auto; // links take the row, the theme toggle sits at the end
 
   // a social link's and the theme toggle's width
-  --cell: #{$height-bar};
+  --cell: 48px;
 
   // a flat box for the links' camera (see bar-camera)
   > div {
