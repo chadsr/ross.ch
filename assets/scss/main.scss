@@ -69,8 +69,11 @@ $threed-gap: 48px; // TODO: make this dynamic with threed height
 $block-room: 28px; // a block's top side rises about half of this
 $row-room: 26px;
 $threed-angle: 60deg;
+$bar-angle: 90deg;
 $eye-distance: 0.5; // Every face is seen through one camera
 $eye-above: 0.1;
+$top-face-angle: 30deg;
+$bar-eye-above: math.div(math.tan($top-face-angle), 2);
 $outline-size: 1px;
 $outline-dash: $outline-size * 3;
 $outline-gap: $outline-size * 2;
@@ -247,7 +250,7 @@ $threed-trim: 2 * $threed-tuck;
     top: calc(-1 * var(--threed-height));
     height: calc(var(--threed-height) + #{$threed-tuck});
     transform-origin: 50% calc(100% - #{$threed-tuck});
-    transform: rotateX(calc($threed-angle));
+    transform: rotateX(var(--threed-angle, #{$threed-angle}));
     background-color: var(--face-top);
 
     // trims the tuck's corners, which the camera widens past the face
@@ -280,7 +283,7 @@ $threed-trim: 2 * $threed-tuck;
     top: calc(var(--threed-height) - #{$threed-tuck});
     height: calc(var(--threed-height) + #{$threed-tuck});
     transform-origin: 50% #{$threed-tuck};
-    transform: rotateX(calc(-1 * $threed-angle));
+    transform: rotateX(calc(-1 * var(--threed-angle, #{$threed-angle})));
     background-color: var(--face-bottom);
     clip-path: polygon(
       -1px calc(100% + 1px),
@@ -304,11 +307,11 @@ $threed-trim: 2 * $threed-tuck;
 
 // $below: the face hangs under its element, so the eye sits under the hinge too
 // $from: where the eye's axis crosses the element
-@mixin eye($width, $below: false, $from: 50%) {
-  $beyond: calc(-1 * $eye-above * $width);
+@mixin eye($width, $below: false, $from: 50%, $above: $eye-above) {
+  $beyond: calc(-1 * $above * $width);
 
   @if $below {
-    $beyond: calc(100% + $eye-above * $width);
+    $beyond: calc(100% + $above * $width);
   }
 
   perspective: calc($eye-distance * $width);
@@ -318,7 +321,7 @@ $threed-trim: 2 * $threed-tuck;
 // on a flat box: the bar itself would project a slice twice
 // $below: the bar hangs under its cells
 @mixin bar-camera($below: false, $from: 50%) {
-  @include eye(100vw, $below, $from);
+  @include eye(100vw, $below, $from, $bar-eye-above);
 }
 
 // lights a cell in its $role's face, lined with $line
@@ -1884,14 +1887,19 @@ $i: 0;
 }
 
 // the bars span the viewport, so their camera is measured in viewport widths
+header.perspective,
+footer.perspective {
+  --threed-angle: #{$bar-angle};
+}
+
 header.perspective {
-  @include eye(100vw, $below: true);
+  @include bar-camera($below: true);
 
   transform-style: flat;
 }
 
 footer.perspective {
-  @include eye(100vw);
+  @include bar-camera;
 
   transform-style: flat;
 }
@@ -1907,13 +1915,11 @@ footer.perspective {
 @mixin content-cube($size) {
   $cube-margin: 64px;
   $eye: 3;
-  $top-face-angle: 30deg;
   $eye-ratio: math.div(math.tan($top-face-angle), 2);
   $near: math.div(math.sqrt(2) - 1, 2);
   $swing: (1 + $eye-ratio) * math.div($eye, $eye - $near) - 1 - $eye-ratio;
   $top-turn: $eye-ratio * math.div(1 + $near, $eye + 1 + $near);
-  $bar-reach: $height-bar *
-    (1 + math.cos($threed-angle) + math.div($eye-above, $eye-distance) * math.sin($threed-angle));
+  $bar-reach: $height-bar * (1 + math.cos($bar-angle) + math.div($bar-eye-above, $eye-distance) * math.sin($bar-angle));
   $inset: math.max($cube-margin, $bar-reach + $outline-gap);
   $fit: calc((100dvh - 2 * $inset) / (1 + 2 * math.max($swing, $top-turn)));
   $size: min(#{$size}, #{$fit});
